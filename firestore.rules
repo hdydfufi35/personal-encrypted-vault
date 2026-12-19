@@ -1,0 +1,70 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Only the verified owner Gmail account can touch the vault.
+    function isOwner() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() == "hdydfufi@gmail.com";
+    }
+
+    // Master-password key wrapper. AES-GCM wrapped 32-byte key = 64 base64 chars, salt = 24, iv = 16.
+    function isValidMpWrap(w) {
+      return w is map
+        && w.keys().hasOnly(['wrappedDEK', 'salt', 'iv', 'iterations'])
+        && w.keys().hasAll(['wrappedDEK', 'salt', 'iv', 'iterations'])
+        && w.wrappedDEK is string
+        && w.wrappedDEK.size() >= 40
+        && w.wrappedDEK.size() <= 200
+        && w.salt is string
+        && w.salt.size() >= 16
+        && w.salt.size() <= 64
+        && w.iv is string
+        && w.iv.size() == 16
+        && w.iterations is int
+        && w.iterations >= 100000
+        && w.iterations <= 5000000;
+    }
+
+    // Encrypted vault document. Only these fields are allowed (no extra or unknown fields).
+    function isValidVaultEnvelope(data) {
+      return data.keys().hasOnly(['format', 'version', 'revision', 'updatedAt', 'ciphertext', 'iv', 'mpWrap', 'mpWrapUpdatedAt'])
+        && data.keys().hasAll(['format', 'version', 'revision', 'updatedAt', 'ciphertext', 'iv', 'mpWrap'])
+        && data.format == 'NOTYPAD_V1'
+        && data.version is int
+        && data.version == 1
+        && data.revision is int
+        && data.revision >= 1
+        && data.updatedAt is int
+        && data.ciphertext is string
+        && data.ciphertext.size() > 0
+        && data.ciphertext.size() < 950000
+        && data.iv is string
+        && data.iv.size() == 16
+        && isValidMpWrap(data.mpWrap)
+        && (!data.keys().hasAny(['mpWrapUpdatedAt']) || data.mpWrapUpdatedAt is int);
+    }
+
+    match /vault/main {
+      allow read: if isOwner();
+
+      // First creation must start at revision 1.
+      allow create: if isOwner()
+        && isValidVaultEnvelope(request.resource.data)
+        && request.resource.data.revision == 1;
+
+      // Every update must move the revision strictly forward (stale or replayed writes are rejected).
+      allow update: if isOwner()
+        && isValidVaultEnvelope(request.resource.data)
+        && request.resource.data.revision > resource.data.revision;
+
+      allow delete: if false;
+    }
+
+    // Everything else is closed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
