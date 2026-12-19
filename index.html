@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>NotyPad</title>
   <meta name="theme-color" content="#0E1015">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.googleusercontent.com; connect-src 'self' https://*.googleapis.com https://*.gstatic.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com; frame-src https://my-encrypted-vault.firebaseapp.com https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.googleusercontent.com; connect-src 'self' https://*.googleapis.com https://*.gstatic.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com; frame-src https://my-encrypted-vault.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="NotyPad">
@@ -26,7 +26,7 @@
       var isDark = theme !== "light";
       document.documentElement.classList.toggle("dark", isDark);
       var meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute("content", isDark ? "#0E1015" : "#ECEFF6");
+      if (meta) meta.setAttribute("content", isDark ? "#0E1015" : "#F4F6FB");
     })();
   </script>
   <style>
@@ -48,6 +48,16 @@
     }
     .fab-glow {
       box-shadow: 0 8px 28px rgba(82, 88, 232, 0.65);
+    }
+    /* Mobile-keyboard safe sheet height */
+    .modal-sheet-height {
+      height: 94vh;
+      height: 94dvh;
+    }
+    @media (min-width: 640px) {
+      .modal-sheet-height {
+        height: auto;
+      }
     }
     /* Uniform Note & Checklist Card Height */
     .note-card-uniform {
@@ -95,59 +105,15 @@
     .drag-over-item {
       border-top: 2px solid #5258E8 !important;
     }
-    /* Offline-Safe Line Clamps & Missing Utility Classes */
-    .line-clamp-1 {
-      overflow: hidden;
-      display: -webkit-box;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 1;
+    .drag-over-item-bottom {
+      border-bottom: 2px solid #5258E8 !important;
     }
-    .line-clamp-2 {
-      overflow: hidden;
-      display: -webkit-box;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 2;
+    .accordion-chevron {
+      display: inline-block;
+      transition: transform 0.2s ease;
     }
-    .line-clamp-3 {
-      overflow: hidden;
-      display: -webkit-box;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 3;
-    }
-    .line-clamp-4 {
-      overflow: hidden;
-      display: -webkit-box;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 4;
-    }
-    .sr-only {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border-width: 0;
-    }
-    .invisible {
-      visibility: hidden;
-    }
-    .whitespace-nowrap {
-      white-space: nowrap;
-    }
-    @keyframes ping {
-      75%, 100% { transform: scale(2); opacity: 0; }
-    }
-    .animate-ping {
-      animation: ping 1s cubic-bezier(0, 0, 0.2, 1) infinite;
-    }
-    @keyframes pulse {
-      50% { opacity: .5; }
-    }
-    .animate-pulse {
-      animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    .accordion-chevron.open {
+      transform: rotate(90deg);
     }
     /* Rich Text Editor Styles */
     #modal-note-editor:empty:before {
@@ -169,6 +135,11 @@
       padding-left: 1.35rem;
       margin: 0.25rem 0;
     }
+    #modal-note-editor ol {
+      list-style-type: decimal;
+      padding-left: 1.35rem;
+      margin: 0.25rem 0;
+    }
     #modal-note-editor li {
       margin: 0.12rem 0;
     }
@@ -185,10 +156,16 @@
     .note-rich-preview h3 {
       font-size: 0.98rem;
       font-weight: 800;
-      display: inline;
+      display: block;
+      margin: 0.12rem 0;
     }
     .note-rich-preview ul {
       list-style-type: disc;
+      padding-left: 1.15rem;
+      margin: 0.1rem 0;
+    }
+    .note-rich-preview ol {
+      list-style-type: decimal;
       padding-left: 1.15rem;
       margin: 0.1rem 0;
     }
@@ -211,16 +188,14 @@
   <style id="tailwind-compiled">*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:Plus Jakarta Sans,sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:JetBrains Mono,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.container{width:100%}@media (min-width:640px){.container{max-width:640px}}@media (min-width:768px){.container{max-width:768px}}@media (min-width:1024px){.container{max-width:1024px}}@media (min-width:1280px){.container{max-width:1280px}}@media (min-width:1536px){.container{max-width:1536px}}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border-width:0}.pointer-events-none{pointer-events:none}.invisible{visibility:hidden}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0}.bottom-24{bottom:6rem}.bottom-6{bottom:1.5rem}.left-1\/2{left:50%}.left-3\.5{left:.875rem}.left-4{left:1rem}.right-3\.5{right:.875rem}.right-5{right:1.25rem}.top-0{top:0}.top-1\/2{top:50%}.z-30{z-index:30}.z-40{z-index:40}.z-50{z-index:50}.z-\[60\]{z-index:60}.z-\[70\]{z-index:70}.mx-auto{margin-left:auto;margin-right:auto}.my-6{margin-top:1.5rem;margin-bottom:1.5rem}.mb-1{margin-bottom:.25rem}.mb-1\.5{margin-bottom:.375rem}.mb-2{margin-bottom:.5rem}.mb-3{margin-bottom:.75rem}.mb-3\.5{margin-bottom:.875rem}.mb-4{margin-bottom:1rem}.mb-5{margin-bottom:1.25rem}.mb-6{margin-bottom:1.5rem}.mb-7{margin-bottom:1.75rem}.ml-auto{margin-left:auto}.mt-1{margin-top:.25rem}.mt-1\.5{margin-top:.375rem}.mt-2{margin-top:.5rem}.mt-3{margin-top:.75rem}.mt-4{margin-top:1rem}.mt-5{margin-top:1.25rem}.line-clamp-1{-webkit-line-clamp:1}.line-clamp-1,.line-clamp-2{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical}.line-clamp-2{-webkit-line-clamp:2}.line-clamp-3{-webkit-line-clamp:3}.line-clamp-3,.line-clamp-4{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical}.line-clamp-4{-webkit-line-clamp:4}.block{display:block}.inline{display:inline}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-1{height:.25rem}.h-1\.5{height:.375rem}.h-10{height:2.5rem}.h-11{height:2.75rem}.h-12{height:3rem}.h-14{height:3.5rem}.h-16{height:4rem}.h-2{height:.5rem}.h-3{height:.75rem}.h-3\.5{height:.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-7{height:1.75rem}.h-8{height:2rem}.h-9{height:2.25rem}.h-\[94vh\]{height:94vh}.h-full{height:100%}.max-h-\[46vh\]{max-height:46vh}.max-h-\[90vh\]{max-height:90vh}.max-h-\[92vh\]{max-height:92vh}.min-h-0{min-height:0}.min-h-\[260px\]{min-height:260px}.min-h-screen{min-height:100vh}.w-0\.5{width:.125rem}.w-1\.5{width:.375rem}.w-10{width:2.5rem}.w-11{width:2.75rem}.w-12{width:3rem}.w-14{width:3.5rem}.w-16{width:4rem}.w-2{width:.5rem}.w-3{width:.75rem}.w-3\.5{width:.875rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-6{width:1.5rem}.w-7{width:1.75rem}.w-8{width:2rem}.w-9{width:2.25rem}.w-auto{width:auto}.w-full{width:100%}.min-w-0{min-width:0}.max-w-7xl{max-width:80rem}.max-w-\[180px\]{max-width:180px}.max-w-\[360px\]{max-width:360px}.max-w-\[390px\]{max-width:390px}.max-w-\[400px\]{max-width:400px}.max-w-\[420px\]{max-width:420px}.max-w-\[430px\]{max-width:430px}.max-w-\[92vw\]{max-width:92vw}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%}.-translate-x-1\/2,.-translate-y-1\/2{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.-translate-y-1\/2{--tw-translate-y:-50%}.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes ping{75%,to{transform:scale(2);opacity:0}}.animate-ping{animation:ping 1s cubic-bezier(0,0,.2,1) infinite}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(.4,0,.6,1) infinite}@keyframes spin{to{transform:rotate(1turn)}}.animate-spin{animation:spin 1s linear infinite}.cursor-grab{cursor:grab}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;-moz-user-select:none;user-select:none}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.flex-col{flex-direction:column}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-0\.5{gap:.125rem}.gap-1{gap:.25rem}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-2\.5{gap:.625rem}.gap-3{gap:.75rem}.gap-3\.5{gap:.875rem}.gap-4{gap:1rem}.space-y-1>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.25rem*var(--tw-space-y-reverse))}.space-y-2\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.625rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.625rem*var(--tw-space-y-reverse))}.space-y-3>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.75rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.75rem*var(--tw-space-y-reverse))}.space-y-3\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.875rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.875rem*var(--tw-space-y-reverse))}.space-y-4>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem*var(--tw-space-y-reverse))}.space-y-8>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(2rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(2rem*var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis}.truncate,.whitespace-nowrap{white-space:nowrap}.whitespace-pre-wrap{white-space:pre-wrap}.break-words{overflow-wrap:break-word}.rounded{border-radius:.25rem}.rounded-2xl{border-radius:1rem}.rounded-\[22px\]{border-radius:22px}.rounded-\[24px\]{border-radius:24px}.rounded-\[28px\]{border-radius:28px}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-md{border-radius:.375rem}.rounded-xl{border-radius:.75rem}.rounded-t-\[26px\]{border-top-left-radius:26px;border-top-right-radius:26px}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-amber-400\/40{border-color:rgba(251,191,36,.4)}.border-amber-500\/25{border-color:rgba(245,158,11,.25)}.border-amber-500\/30{border-color:rgba(245,158,11,.3)}.border-brand{--tw-border-opacity:1;border-color:rgb(82 88 232/var(--tw-border-opacity,1))}.border-brand\/40{border-color:rgba(82,88,232,.4)}.border-brand\/50{border-color:rgba(82,88,232,.5)}.border-emerald-500\/20{border-color:rgba(16,185,129,.2)}.border-emerald-500\/30{border-color:rgba(16,185,129,.3)}.border-indigo-500\/25{border-color:rgba(99,102,241,.25)}.border-red-500\/20{border-color:rgba(239,68,68,.2)}.border-red-500\/25{border-color:rgba(239,68,68,.25)}.border-red-500\/30{border-color:rgba(239,68,68,.3)}.border-red-500\/40{border-color:rgba(239,68,68,.4)}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249/var(--tw-border-opacity,1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240/var(--tw-border-opacity,1))}.border-slate-200\/70{border-color:rgba(226,232,240,.7)}.border-slate-200\/80{border-color:rgba(226,232,240,.8)}.border-slate-200\/90{border-color:rgba(226,232,240,.9)}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225/var(--tw-border-opacity,1))}.border-slate-300\/60{border-color:rgba(203,213,225,.6)}.border-t-transparent{border-top-color:transparent}.bg-\[\#4C1D24\]{--tw-bg-opacity:1;background-color:rgb(76 29 36/var(--tw-bg-opacity,1))}.bg-\[\#D91B24\]{--tw-bg-opacity:1;background-color:rgb(217 27 36/var(--tw-bg-opacity,1))}.bg-\[\#ECEFF6\]{--tw-bg-opacity:1;background-color:rgb(236 239 246/var(--tw-bg-opacity,1))}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11/var(--tw-bg-opacity,1))}.bg-amber-500\/10{background-color:rgba(245,158,11,.1)}.bg-amber-500\/15{background-color:rgba(245,158,11,.15)}.bg-black\/70{background-color:rgba(0,0,0,.7)}.bg-black\/75{background-color:rgba(0,0,0,.75)}.bg-brand{--tw-bg-opacity:1;background-color:rgb(82 88 232/var(--tw-bg-opacity,1))}.bg-brand\/20{background-color:rgba(82,88,232,.2)}.bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129/var(--tw-bg-opacity,1))}.bg-emerald-500\/15{background-color:rgba(16,185,129,.15)}.bg-emerald-500\/20{background-color:rgba(16,185,129,.2)}.bg-indigo-300{--tw-bg-opacity:1;background-color:rgb(165 180 252/var(--tw-bg-opacity,1))}.bg-indigo-400{--tw-bg-opacity:1;background-color:rgb(129 140 248/var(--tw-bg-opacity,1))}.bg-indigo-500{--tw-bg-opacity:1;background-color:rgb(99 102 241/var(--tw-bg-opacity,1))}.bg-indigo-500\/15{background-color:rgba(99,102,241,.15)}.bg-light-bg{--tw-bg-opacity:1;background-color:rgb(244 246 251/var(--tw-bg-opacity,1))}.bg-light-bg\/90{background-color:rgba(244,246,251,.9)}.bg-red-500{--tw-bg-opacity:1;background-color:rgb(239 68 68/var(--tw-bg-opacity,1))}.bg-red-500\/10{background-color:rgba(239,68,68,.1)}.bg-red-500\/15{background-color:rgba(239,68,68,.15)}.bg-red-600{--tw-bg-opacity:1;background-color:rgb(220 38 38/var(--tw-bg-opacity,1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249/var(--tw-bg-opacity,1))}.bg-slate-100\/80{background-color:rgba(241,245,249,.8)}.bg-slate-200{--tw-bg-opacity:1;background-color:rgb(226 232 240/var(--tw-bg-opacity,1))}.bg-slate-200\/60{background-color:rgba(226,232,240,.6)}.bg-slate-200\/70{background-color:rgba(226,232,240,.7)}.bg-slate-200\/80{background-color:rgba(226,232,240,.8)}.bg-slate-300{--tw-bg-opacity:1;background-color:rgb(203 213 225/var(--tw-bg-opacity,1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252/var(--tw-bg-opacity,1))}.bg-transparent{background-color:transparent}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.bg-white\/20{background-color:hsla(0,0%,100%,.2)}.object-contain{-o-object-fit:contain;object-fit:contain}.p-0{padding:0}.p-0\.5{padding:.125rem}.p-1{padding:.25rem}.p-2{padding:.5rem}.p-2\.5{padding:.625rem}.p-3{padding:.75rem}.p-3\.5{padding:.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-1{padding-left:.25rem;padding-right:.25rem}.px-1\.5{padding-left:.375rem;padding-right:.375rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-2\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-3\.5{padding-left:.875rem;padding-right:.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-0\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-16{padding-top:4rem;padding-bottom:4rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-3\.5{padding-top:.875rem;padding-bottom:.875rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.py-8{padding-top:2rem;padding-bottom:2rem}.pb-28{padding-bottom:7rem}.pb-3{padding-bottom:.75rem}.pb-3\.5{padding-bottom:.875rem}.pb-4{padding-bottom:1rem}.pl-10{padding-left:2.5rem}.pl-11{padding-left:2.75rem}.pr-0\.5{padding-right:.125rem}.pr-10{padding-right:2.5rem}.pt-0\.5{padding-top:.125rem}.pt-1{padding-top:.25rem}.pt-2{padding-top:.5rem}.pt-3{padding-top:.75rem}.pt-4{padding-top:1rem}.pt-5{padding-top:1.25rem}.text-left{text-align:left}.text-center{text-align:center}.font-mono{font-family:JetBrains Mono,monospace}.text-2xl{font-size:1.5rem;line-height:2rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xs{font-size:.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.italic{font-style:italic}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.tracking-tight{letter-spacing:-.025em}.tracking-wider{letter-spacing:.05em}.text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6/var(--tw-text-opacity,1))}.text-brand{--tw-text-opacity:1;color:rgb(82 88 232/var(--tw-text-opacity,1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153/var(--tw-text-opacity,1))}.text-emerald-500{--tw-text-opacity:1;color:rgb(16 185 129/var(--tw-text-opacity,1))}.text-emerald-600{--tw-text-opacity:1;color:rgb(5 150 105/var(--tw-text-opacity,1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87/var(--tw-text-opacity,1))}.text-indigo-400{--tw-text-opacity:1;color:rgb(129 140 248/var(--tw-text-opacity,1))}.text-indigo-500{--tw-text-opacity:1;color:rgb(99 102 241/var(--tw-text-opacity,1))}.text-red-400{--tw-text-opacity:1;color:rgb(248 113 113/var(--tw-text-opacity,1))}.text-red-500{--tw-text-opacity:1;color:rgb(239 68 68/var(--tw-text-opacity,1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184/var(--tw-text-opacity,1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139/var(--tw-text-opacity,1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105/var(--tw-text-opacity,1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85/var(--tw-text-opacity,1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59/var(--tw-text-opacity,1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42/var(--tw-text-opacity,1))}.text-slate-950{--tw-text-opacity:1;color:rgb(2 6 23/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.line-through{text-decoration-line:line-through}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgba(0,0,0,.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color)}.shadow-2xl,.shadow-lg{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color),0 4px 6px -4px var(--tw-shadow-color)}.shadow-md{--tw-shadow:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color),0 2px 4px -2px var(--tw-shadow-color)}.shadow-md,.shadow-sm{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgba(0,0,0,.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color)}.outline{outline-style:solid}.blur{--tw-blur:blur(8px)}.blur,.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-filter{-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-colors{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.duration-300{transition-duration:.3s}.selection\:bg-brand ::-moz-selection{--tw-bg-opacity:1;background-color:rgb(82 88 232/var(--tw-bg-opacity,1))}.selection\:bg-brand ::selection{--tw-bg-opacity:1;background-color:rgb(82 88 232/var(--tw-bg-opacity,1))}.selection\:text-white ::-moz-selection{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.selection\:text-white ::selection{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.selection\:bg-brand::-moz-selection{--tw-bg-opacity:1;background-color:rgb(82 88 232/var(--tw-bg-opacity,1))}.selection\:bg-brand::selection{--tw-bg-opacity:1;background-color:rgb(82 88 232/var(--tw-bg-opacity,1))}.selection\:text-white::-moz-selection{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.selection\:text-white::selection{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.placeholder\:text-slate-400::-moz-placeholder{--tw-text-opacity:1;color:rgb(148 163 184/var(--tw-text-opacity,1))}.placeholder\:text-slate-400::placeholder{--tw-text-opacity:1;color:rgb(148 163 184/var(--tw-text-opacity,1))}.hover\:border-brand\/40:hover{border-color:rgba(82,88,232,.4)}.hover\:bg-\[\#60232C\]:hover{--tw-bg-opacity:1;background-color:rgb(96 35 44/var(--tw-bg-opacity,1))}.hover\:bg-brand-hover:hover{--tw-bg-opacity:1;background-color:rgb(99 104 245/var(--tw-bg-opacity,1))}.hover\:bg-emerald-500\/25:hover{background-color:rgba(16,185,129,.25)}.hover\:bg-red-500\/20:hover{background-color:rgba(239,68,68,.2)}.hover\:bg-red-600:hover{--tw-bg-opacity:1;background-color:rgb(220 38 38/var(--tw-bg-opacity,1))}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249/var(--tw-bg-opacity,1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240/var(--tw-bg-opacity,1))}.hover\:bg-slate-300\/70:hover{background-color:rgba(203,213,225,.7)}.hover\:text-brand:hover{--tw-text-opacity:1;color:rgb(82 88 232/var(--tw-text-opacity,1))}.hover\:text-indigo-300:hover{--tw-text-opacity:1;color:rgb(165 180 252/var(--tw-text-opacity,1))}.hover\:text-red-400:hover{--tw-text-opacity:1;color:rgb(248 113 113/var(--tw-text-opacity,1))}.hover\:text-red-500:hover{--tw-text-opacity:1;color:rgb(239 68 68/var(--tw-text-opacity,1))}.hover\:text-slate-600:hover{--tw-text-opacity:1;color:rgb(71 85 105/var(--tw-text-opacity,1))}.hover\:text-slate-800:hover{--tw-text-opacity:1;color:rgb(30 41 59/var(--tw-text-opacity,1))}.hover\:text-slate-900:hover{--tw-text-opacity:1;color:rgb(15 23 42/var(--tw-text-opacity,1))}.focus\:border-brand:focus{--tw-border-opacity:1;border-color:rgb(82 88 232/var(--tw-border-opacity,1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.active\:cursor-grabbing:active{cursor:grabbing}.group:hover .group-hover\:border-brand{--tw-border-opacity:1;border-color:rgb(82 88 232/var(--tw-border-opacity,1))}.dark\:block:is(.dark *){display:block}.dark\:hidden:is(.dark *){display:none}.dark\:border-white\/10:is(.dark *){border-color:hsla(0,0%,100%,.1)}.dark\:border-white\/15:is(.dark *){border-color:hsla(0,0%,100%,.15)}.dark\:border-white\/5:is(.dark *){border-color:hsla(0,0%,100%,.05)}.dark\:bg-\[\#0B0D12\]:is(.dark *){--tw-bg-opacity:1;background-color:rgb(11 13 18/var(--tw-bg-opacity,1))}.dark\:bg-\[\#0D0F14\]:is(.dark *){--tw-bg-opacity:1;background-color:rgb(13 15 20/var(--tw-bg-opacity,1))}.dark\:bg-\[\#0E1016\]:is(.dark *){--tw-bg-opacity:1;background-color:rgb(14 16 22/var(--tw-bg-opacity,1))}.dark\:bg-\[\#101218\]:is(.dark *){--tw-bg-opacity:1;background-color:rgb(16 18 24/var(--tw-bg-opacity,1))}.dark\:bg-\[\#11131A\]:is(.dark *){--tw-bg-opacity:1;background-color:rgb(17 19 26/var(--tw-bg-opacity,1))}.dark\:bg-\[\#12141C\]:is(.dark *){--tw-bg-opacity:1;background-color:rgb(18 20 28/var(--tw-bg-opacity,1))}.dark\:bg-\[\#14161E\]:is(.dark *){--tw-bg-opacity:1;background-color:rgb(20 22 30/var(--tw-bg-opacity,1))}.dark\:bg-\[\#14161F\]:is(.dark *){--tw-bg-opacity:1;background-color:rgb(20 22 31/var(--tw-bg-opacity,1))}.dark\:bg-\[\#141720\]:is(.dark *){--tw-bg-opacity:1;background-color:rgb(20 23 32/var(--tw-bg-opacity,1))}.dark\:bg-\[\#161821\]:is(.dark *){--tw-bg-opacity:1;background-color:rgb(22 24 33/var(--tw-bg-opacity,1))}.dark\:bg-\[\#171921\]:is(.dark *){--tw-bg-opacity:1;background-color:rgb(23 25 33/var(--tw-bg-opacity,1))}.dark\:bg-\[\#181A22\]:is(.dark *){--tw-bg-opacity:1;background-color:rgb(24 26 34/var(--tw-bg-opacity,1))}.dark\:bg-\[\#181B24\]:is(.dark *){--tw-bg-opacity:1;background-color:rgb(24 27 36/var(--tw-bg-opacity,1))}.dark\:bg-\[\#191B24\]:is(.dark *){--tw-bg-opacity:1;background-color:rgb(25 27 36/var(--tw-bg-opacity,1))}.dark\:bg-\[\#191C26\]:is(.dark *){--tw-bg-opacity:1;background-color:rgb(25 28 38/var(--tw-bg-opacity,1))}.dark\:bg-\[\#1C1F2A\]:is(.dark *){--tw-bg-opacity:1;background-color:rgb(28 31 42/var(--tw-bg-opacity,1))}.dark\:bg-\[\#1E2230\]:is(.dark *){--tw-bg-opacity:1;background-color:rgb(30 34 48/var(--tw-bg-opacity,1))}.dark\:bg-\[\#22252F\]:is(.dark *){--tw-bg-opacity:1;background-color:rgb(34 37 47/var(--tw-bg-opacity,1))}.dark\:bg-\[\#222634\]:is(.dark *){--tw-bg-opacity:1;background-color:rgb(34 38 52/var(--tw-bg-opacity,1))}.dark\:bg-\[\#323644\]:is(.dark *){--tw-bg-opacity:1;background-color:rgb(50 54 68/var(--tw-bg-opacity,1))}.dark\:bg-brand\/20:is(.dark *){background-color:rgba(82,88,232,.2)}.dark\:bg-dark-bg:is(.dark *){--tw-bg-opacity:1;background-color:rgb(14 16 21/var(--tw-bg-opacity,1))}.dark\:bg-dark-bg\/90:is(.dark *){background-color:rgba(14,16,21,.9)}.dark\:bg-white\/10:is(.dark *){background-color:hsla(0,0%,100%,.1)}.dark\:bg-white\/15:is(.dark *){background-color:hsla(0,0%,100%,.15)}.dark\:bg-white\/5:is(.dark *){background-color:hsla(0,0%,100%,.05)}.dark\:text-amber-400:is(.dark *){--tw-text-opacity:1;color:rgb(251 191 36/var(--tw-text-opacity,1))}.dark\:text-emerald-400:is(.dark *){--tw-text-opacity:1;color:rgb(52 211 153/var(--tw-text-opacity,1))}.dark\:text-gray-100:is(.dark *){--tw-text-opacity:1;color:rgb(243 244 246/var(--tw-text-opacity,1))}.dark\:text-gray-200:is(.dark *){--tw-text-opacity:1;color:rgb(229 231 235/var(--tw-text-opacity,1))}.dark\:text-gray-300:is(.dark *){--tw-text-opacity:1;color:rgb(209 213 219/var(--tw-text-opacity,1))}.dark\:text-gray-400:is(.dark *){--tw-text-opacity:1;color:rgb(156 163 175/var(--tw-text-opacity,1))}.dark\:text-gray-500:is(.dark *){--tw-text-opacity:1;color:rgb(107 114 128/var(--tw-text-opacity,1))}.dark\:text-indigo-300:is(.dark *){--tw-text-opacity:1;color:rgb(165 180 252/var(--tw-text-opacity,1))}.dark\:text-indigo-400:is(.dark *){--tw-text-opacity:1;color:rgb(129 140 248/var(--tw-text-opacity,1))}.dark\:text-white:is(.dark *){--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.dark\:placeholder\:text-gray-500:is(.dark *)::-moz-placeholder{--tw-text-opacity:1;color:rgb(107 114 128/var(--tw-text-opacity,1))}.dark\:placeholder\:text-gray-500:is(.dark *)::placeholder{--tw-text-opacity:1;color:rgb(107 114 128/var(--tw-text-opacity,1))}.dark\:hover\:bg-\[\#151821\]:hover:is(.dark *){--tw-bg-opacity:1;background-color:rgb(21 24 33/var(--tw-bg-opacity,1))}.dark\:hover\:bg-\[\#191D28\]:hover:is(.dark *){--tw-bg-opacity:1;background-color:rgb(25 29 40/var(--tw-bg-opacity,1))}.dark\:hover\:bg-\[\#2A2F40\]:hover:is(.dark *){--tw-bg-opacity:1;background-color:rgb(42 47 64/var(--tw-bg-opacity,1))}.dark\:hover\:bg-\[\#2B3042\]:hover:is(.dark *){--tw-bg-opacity:1;background-color:rgb(43 48 66/var(--tw-bg-opacity,1))}.dark\:hover\:bg-white\/10:hover:is(.dark *){background-color:hsla(0,0%,100%,.1)}.dark\:hover\:text-gray-200:hover:is(.dark *){--tw-text-opacity:1;color:rgb(229 231 235/var(--tw-text-opacity,1))}.dark\:hover\:text-white:hover:is(.dark *){--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}@media (min-width:640px){.sm\:hidden{display:none}.sm\:h-10{height:2.5rem}.sm\:h-11{height:2.75rem}.sm\:h-4{height:1rem}.sm\:h-8{height:2rem}.sm\:h-auto{height:auto}.sm\:max-h-\[300px\]{max-height:300px}.sm\:max-h-\[90vh\]{max-height:90vh}.sm\:w-10{width:2.5rem}.sm\:w-4{width:1rem}.sm\:w-8{width:2rem}.sm\:max-w-2xl{max-width:42rem}.sm\:items-center{align-items:center}.sm\:gap-1{gap:.25rem}.sm\:gap-2{gap:.5rem}.sm\:gap-2\.5{gap:.625rem}.sm\:gap-3{gap:.75rem}.sm\:rounded-\[26px\]{border-radius:26px}.sm\:border{border-width:1px}.sm\:p-4{padding:1rem}.sm\:p-5{padding:1.25rem}.sm\:p-7{padding:1.75rem}.sm\:px-2{padding-left:.5rem;padding-right:.5rem}.sm\:px-3\.5{padding-left:.875rem;padding-right:.875rem}.sm\:px-4{padding-left:1rem;padding-right:1rem}.sm\:px-5{padding-left:1.25rem;padding-right:1.25rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:px-8{padding-left:2rem;padding-right:2rem}.sm\:py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.sm\:py-9{padding-top:2.25rem;padding-bottom:2.25rem}.sm\:pt-4{padding-top:1rem}.sm\:text-\[11px\]{font-size:11px}.sm\:text-\[13\.5px\]{font-size:13.5px}.sm\:text-\[15px\]{font-size:15px}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:.875rem;line-height:1.25rem}}@media (min-width:768px){.md\:flex{display:flex}.md\:inline-flex{display:inline-flex}.md\:hidden{display:none}.md\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (min-width:1024px){.lg\:max-w-3xl{max-width:48rem}.lg\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}}</style>
 </head>
 <body class="bg-light-bg text-slate-900 dark:bg-dark-bg dark:text-gray-100 min-h-screen selection:bg-brand selection:text-white">
-  <noscript><div style="padding:24px;font-family:sans-serif">NotyPad ko JavaScript chahiye. Browser me JavaScript on karo.</div></noscript>
-
-  
+  <noscript><div style="padding:24px;font-family:sans-serif">NotyPad requires JavaScript. Please enable JavaScript in your browser.</div></noscript>
 
   <!-- ======================== SCREEN 1: GOOGLE LOGIN & ACCESS DENIED ======================== -->
   <section id="auth-screen" class="min-h-screen flex items-center justify-center p-4">
     <div class="w-full max-w-[430px] bg-white dark:bg-[#161821] border border-slate-200/90 dark:border-white/10 rounded-[28px] px-6 py-8 sm:px-8 sm:py-9 shadow-2xl text-center">
       <!-- Polished Brand Header Container -->
       <div class="mx-auto inline-flex items-center justify-center px-5 py-2.5 rounded-2xl bg-[#ECEFF6] border border-slate-300/60 dark:border-white/10 shadow-sm mb-5">
-        <img id="login-horizontal-logo" src="./logo-horizontal.png" alt="NotyPad" alt="NotyPad" class="h-10 sm:h-11 w-auto object-contain select-none">
+        <img id="login-horizontal-logo" src="./logo-horizontal.png" alt="NotyPad" class="h-10 sm:h-11 w-auto object-contain select-none">
       </div>
 
       <!-- Personal Quote by Nrj35 -->
@@ -243,6 +218,7 @@
       </div>
 
       <div id="login-error-box" role="alert" class="hidden mb-5 p-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-left text-xs text-amber-600 dark:text-amber-400 font-medium leading-relaxed"></div>
+
       <!-- Auth Loading Spinner -->
       <div id="auth-loading" class="py-6 flex flex-col items-center justify-center gap-3">
         <div class="w-8 h-8 border-2 border-brand border-t-transparent rounded-full animate-spin"></div>
@@ -290,7 +266,7 @@
       <div class="bg-white dark:bg-[#191B24] border border-slate-200 dark:border-white/10 rounded-[24px] p-6 shadow-2xl">
         <div class="flex items-center gap-3 mb-5">
           <div class="w-11 h-11 rounded-xl bg-[#ECEFF6] border border-slate-200 dark:border-white/10 flex items-center justify-center overflow-hidden shrink-0 shadow-sm">
-            <img id="setup-brand-icon" src="./apple-touch-icon-180x180.png" alt="NotyPad" alt="NotyPad" class="w-full h-full object-contain">
+            <img id="setup-brand-icon" src="./apple-touch-icon-180x180.png" alt="NotyPad" class="w-full h-full object-contain">
           </div>
           <div>
             <h2 id="setup-card-title" class="text-lg font-bold text-slate-900 dark:text-white">Master Password Required</h2>
@@ -307,8 +283,8 @@
               <span class="absolute left-3.5 text-indigo-400">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path></svg>
               </span>
-              <input id="setup-mp-input" type="password" autocomplete="new-password" spellcheck="false" placeholder="Enter your Master Password" class="w-full pl-10 pr-10 py-3.5 rounded-xl bg-slate-100 dark:bg-[#101218] border border-slate-200 dark:border-white/5 text-sm font-mono text-slate-900 dark:text-white focus:outline-none focus:border-brand">
-              <button type="button" onclick="window.togglePasswordVisibility('setup-mp-input')" aria-label="Show or hide password" class="absolute right-3.5 text-slate-400 hover:text-slate-600 dark:hover:text-gray-200">
+              <input id="setup-mp-input" type="password" autocomplete="new-password" spellcheck="false" onkeydown="if(event.key==='Enter'){event.preventDefault();window.handleMasterPasswordAndPinSetup();}" placeholder="Enter your Master Password" class="w-full pl-10 pr-10 py-3.5 rounded-xl bg-slate-100 dark:bg-[#101218] border border-slate-200 dark:border-white/5 text-sm font-mono text-slate-900 dark:text-white focus:outline-none focus:border-brand">
+              <button type="button" onclick="window.togglePasswordVisibility('setup-mp-input', this)" aria-label="Show or hide password" class="absolute right-3.5 text-slate-400 hover:text-slate-600 dark:hover:text-gray-200">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path></svg>
               </button>
             </div>
@@ -321,7 +297,10 @@
               <span class="absolute left-3.5 text-indigo-400">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
               </span>
-              <input id="setup-mp-confirm-input" type="password" autocomplete="new-password" spellcheck="false" placeholder="Confirm Master Password" class="w-full pl-10 pr-10 py-3.5 rounded-xl bg-slate-100 dark:bg-[#101218] border border-slate-200 dark:border-white/5 text-sm font-mono text-slate-900 dark:text-white focus:outline-none focus:border-brand">
+              <input id="setup-mp-confirm-input" type="password" autocomplete="new-password" spellcheck="false" onkeydown="if(event.key==='Enter'){event.preventDefault();window.handleMasterPasswordAndPinSetup();}" placeholder="Confirm Master Password" class="w-full pl-10 pr-10 py-3.5 rounded-xl bg-slate-100 dark:bg-[#101218] border border-slate-200 dark:border-white/5 text-sm font-mono text-slate-900 dark:text-white focus:outline-none focus:border-brand">
+              <button type="button" onclick="window.togglePasswordVisibility('setup-mp-confirm-input', this)" aria-label="Show or hide confirm password" class="absolute right-3.5 text-slate-400 hover:text-slate-600 dark:hover:text-gray-200">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path></svg>
+              </button>
             </div>
           </div>
 
@@ -351,7 +330,7 @@
                   <input type="password" inputmode="numeric" autocomplete="off" maxlength="1" data-pin-group="setup-confirm" data-index="0" class="pin-box w-11 h-12 rounded-xl bg-white dark:bg-[#0D0F14] border border-slate-300 dark:border-white/10 text-center text-lg font-bold text-indigo-400 focus:outline-none focus:border-brand">
                   <input type="password" inputmode="numeric" autocomplete="off" maxlength="1" data-pin-group="setup-confirm" data-index="1" class="pin-box w-11 h-12 rounded-xl bg-white dark:bg-[#0D0F14] border border-slate-300 dark:border-white/10 text-center text-lg font-bold text-indigo-400 focus:outline-none focus:border-brand">
                   <input type="password" inputmode="numeric" autocomplete="off" maxlength="1" data-pin-group="setup-confirm" data-index="2" class="pin-box w-11 h-12 rounded-xl bg-white dark:bg-[#0D0F14] border border-slate-300 dark:border-white/10 text-center text-lg font-bold text-indigo-400 focus:outline-none focus:border-brand">
-                  <input type="password" inputmode="numeric" autocomplete="off" maxlength="1" data-pin-group="setup-confirm" data-index="3" class="pin-box w-11 h-12 rounded-xl bg-white dark:bg-[#0D0F14] border border-slate-300 dark:border-white/10 text-center text-lg font-bold text-indigo-400 focus:outline-none focus:border-brand">
+                  <input type="password" inputmode="numeric" autocomplete="off" maxlength="1" data-pin-group="setup-confirm" data-index="3" onkeydown="if(event.key==='Enter'){event.preventDefault();window.handleMasterPasswordAndPinSetup();}" class="pin-box w-11 h-12 rounded-xl bg-white dark:bg-[#0D0F14] border border-slate-300 dark:border-white/10 text-center text-lg font-bold text-indigo-400 focus:outline-none focus:border-brand">
                 </div>
               </div>
             </div>
@@ -361,8 +340,8 @@
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"></path></svg>
             <span id="setup-submit-text">Decrypt &amp; Setup Device PIN</span>
           </button>
-        <button id="setup-retry-btn" type="button" onclick="window.retryVaultLoad()" class="hidden btn-interactive w-full py-3.5 rounded-2xl bg-slate-200 dark:bg-[#323644] text-slate-800 dark:text-white font-bold text-sm mt-3">Retry</button>
-          </div>
+          <button id="setup-retry-btn" type="button" onclick="window.retryVaultLoad()" class="hidden btn-interactive w-full py-3.5 rounded-2xl bg-slate-200 dark:bg-[#323644] text-slate-800 dark:text-white font-bold text-sm mt-3">Retry</button>
+        </div>
       </div>
     </div>
   </section>
@@ -372,7 +351,7 @@
     <div class="w-full max-w-[390px] bg-white dark:bg-[#191B24] border border-slate-200 dark:border-white/10 rounded-[28px] p-6 sm:p-7 shadow-2xl text-center">
       <!-- Top App Icon Emblem -->
       <div class="mx-auto w-16 h-16 rounded-2xl bg-[#ECEFF6] border border-slate-200 dark:border-white/10 flex items-center justify-center mb-4 shadow-md overflow-hidden">
-        <img id="pin-brand-icon" src="./android-chrome-192x192.png" alt="NotyPad" alt="NotyPad" class="w-full h-full object-contain">
+        <img id="pin-brand-icon" src="./android-chrome-192x192.png" alt="NotyPad" class="w-full h-full object-contain">
       </div>
 
       <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Unlock NotyPad</h2>
@@ -419,18 +398,18 @@
 
   <!-- ======================== SCREEN 4: MAIN VAULT DASHBOARD ======================== -->
   <div id="vault-app" class="hidden min-h-screen pb-28">
-    <!-- Top Header (Clean single-row alignment on both Phone & Laptop) -->
+    <!-- Top Header -->
     <header class="sticky top-0 z-30 bg-light-bg/90 dark:bg-dark-bg/90 glass-panel border-b border-slate-200/80 dark:border-white/5">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3">
         <div class="flex items-center justify-between gap-2">
           <!-- Official Supplied Brand Logo -->
           <div class="flex items-center gap-2.5 select-none cursor-pointer shrink-0" onclick="window.switchSection('notes')">
-            <img id="header-brand-logo" src="./logo-horizontal.png" alt="NotyPad" alt="NotyPad" class="h-9 sm:h-11 w-auto object-contain rounded-xl shadow-sm">
+            <img id="header-brand-logo" src="./logo-horizontal.png" alt="NotyPad" class="h-9 sm:h-11 w-auto object-contain rounded-xl shadow-sm">
           </div>
 
-          <!-- Top-Right Controls: Status Badge (Phone), Install App, Laptop + New Note, Theme Toggle, Settings -->
+          <!-- Top-Right Controls -->
           <div class="flex items-center gap-2 sm:gap-2.5">
-            <!-- PHONE Status Badge: Cleanly aligned in the same row next to Theme & Settings -->
+            <!-- PHONE Status Badge -->
             <div class="md:hidden flex items-center">
               <div id="status-badge-mobile" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 whitespace-nowrap">
                 <span id="status-dot-mobile" class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
@@ -490,13 +469,13 @@
           <button id="tab-all-notes" type="button" onclick="window.switchSection('notes')" class="btn-interactive inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold bg-brand text-white shadow-sm">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"></path></svg>
             <span>All Notes</span>
-            <span id="all-notes-count" class="px-1.5 py-0.5 rounded-full bg-white/20 text-[11px]">0</span>
+            <span id="all-notes-count" class="px-1.5 py-0.5 rounded-full bg-white/20 text-white text-[11px]">0</span>
           </button>
 
           <button id="tab-trash-notes" type="button" onclick="window.switchSection('trash')" class="btn-interactive inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold bg-white dark:bg-[#171921] text-slate-600 dark:text-gray-300 border border-slate-200 dark:border-white/10">
             <svg class="w-3.5 h-3.5 text-red-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
             <span>Trash</span>
-            <span id="trash-notes-count" class="px-1.5 py-0.5 rounded-full bg-slate-200 dark:bg-white/10 text-[11px]">0</span>
+            <span id="trash-notes-count" class="px-1.5 py-0.5 rounded-full bg-slate-200 dark:bg-white/10 text-slate-700 dark:text-gray-300 text-[11px]">0</span>
           </button>
         </div>
       </div>
@@ -557,8 +536,8 @@
         <div id="trash-notes-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
 
         <div id="empty-trash-state" class="hidden py-16 text-center">
-          <p class="text-sm font-bold text-slate-600 dark:text-gray-300">Trash is empty</p>
-          <p class="text-xs text-slate-400 dark:text-gray-500 mt-1">Deleted notes will appear here before permanent removal.</p>
+          <p id="empty-trash-title" class="text-sm font-bold text-slate-600 dark:text-gray-300">Trash is empty</p>
+          <p id="empty-trash-hint" class="text-xs text-slate-400 dark:text-gray-500 mt-1">Deleted notes will appear here before permanent removal.</p>
         </div>
       </div>
     </main>
@@ -571,10 +550,10 @@
 
   <!-- ======================== MODAL 1: NOTE / CHECKLIST WRITING WINDOW ======================== -->
   <div id="note-modal" role="dialog" aria-modal="true" aria-label="Note editor" class="hidden fixed inset-0 z-50 bg-black/70 glass-panel flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="w-full sm:max-w-2xl lg:max-w-3xl bg-white dark:bg-[#181A22] border-t sm:border border-slate-200 dark:border-white/10 rounded-t-[26px] sm:rounded-[26px] h-[94vh] sm:h-auto sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+    <div class="modal-sheet-height w-full sm:max-w-2xl lg:max-w-3xl bg-white dark:bg-[#181A22] border-t sm:border border-slate-200 dark:border-white/10 rounded-t-[26px] sm:rounded-[26px] sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="w-10 h-1 rounded-full bg-slate-300 dark:bg-white/15 mx-auto mt-2 sm:hidden shrink-0"></div>
 
-      <!-- Modal Top Header (Single-line non-wrapping toggle buttons) -->
+      <!-- Modal Top Header -->
       <div class="px-3.5 sm:px-5 pt-3 sm:pt-4 pb-3 flex items-center justify-between gap-2 border-b border-slate-200/70 dark:border-white/5 shrink-0">
         <div class="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-[#11131A] border border-slate-200 dark:border-white/5 shrink-0">
           <button id="modal-type-text-btn" type="button" onclick="window.setModalNoteType('text', false)" class="btn-interactive flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap bg-brand text-white">
@@ -587,7 +566,7 @@
           </button>
         </div>
 
-        <!-- Right Controls: Real-time Status Indicator + Pin Button + Auto-Saving Cross (✕) Button -->
+        <!-- Right Controls -->
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <div id="modal-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 whitespace-nowrap">
             <span id="modal-status-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
@@ -617,14 +596,13 @@
           <div id="modal-note-editor" contenteditable="true" role="textbox" aria-multiline="true" spellcheck="true" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" data-placeholder="Write your encrypted note here..." oninput="window.handleModalEditorChange()" onkeyup="window.updateFormattingActiveStates()" onmouseup="window.updateFormattingActiveStates()" class="w-full flex-1 bg-transparent text-sm sm:text-[15px] leading-relaxed text-slate-800 dark:text-gray-200 focus:outline-none overflow-y-auto whitespace-pre-wrap break-words"></div>
         </div>
 
-        <!-- Checklist Section (Improved Mobile Sizing & Natural Flow Without Awkward Empty Gap) -->
+        <!-- Checklist Section -->
         <div id="modal-checklist-section" class="hidden bg-slate-100/80 dark:bg-[#12141C] border border-slate-200 dark:border-white/5 rounded-2xl p-3.5 sm:p-4 flex-1 flex flex-col gap-3">
           <div class="flex items-center justify-between gap-2 shrink-0">
             <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-gray-400 whitespace-nowrap">CHECKLIST ITEMS • DRAG ⋮⋮</span>
             <span id="modal-checklist-progress" class="px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/20 whitespace-nowrap">0/0 COMPLETED • 0%</span>
           </div>
 
-          <!-- Add New Item Input Bar (Slightly Larger & Comfortable on Mobile, Placed right above/below items cleanly) -->
           <div id="modal-checklist-items" class="space-y-2.5 overflow-y-auto pr-0.5 max-h-[46vh] sm:max-h-[300px]"></div>
 
           <div class="flex items-center gap-2 pt-1 shrink-0">
@@ -636,15 +614,15 @@
 
       <!-- Modal Footer -->
       <div class="px-3.5 sm:px-5 py-3 bg-slate-50 dark:bg-[#14161F] border-t border-slate-200 dark:border-white/5 flex items-center justify-between gap-2 shrink-0">
-        <!-- 4 Formatting Icons Box -->
+        <!-- 4 Formatting Icons Box (mousedown prevents focus loss; click handles mouse, touch & keyboard) -->
         <div id="editor-format-box" class="inline-flex items-center gap-0.5 sm:gap-1 px-1.5 sm:px-2 py-1 rounded-xl bg-slate-200/80 dark:bg-[#0E1016] border border-slate-300 dark:border-white/10">
           <!-- 1. Heading ('H') -->
-          <button id="fmt-btn-heading" type="button" onmousedown="event.preventDefault(); window.applyRichFormatting('heading')" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center text-xs sm:text-sm font-semibold text-slate-600 dark:text-gray-300 hover:bg-slate-300/70 dark:hover:bg-white/10 hover:text-slate-900 dark:hover:text-white transition-colors" title="Heading">
+          <button id="fmt-btn-heading" type="button" onmousedown="event.preventDefault()" onclick="window.applyRichFormatting('heading')" aria-label="Heading" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center text-xs sm:text-sm font-semibold text-slate-600 dark:text-gray-300 hover:bg-slate-300/70 dark:hover:bg-white/10 hover:text-slate-900 dark:hover:text-white transition-colors" title="Heading">
             H
           </button>
 
           <!-- 2. Bullet List -->
-          <button id="fmt-btn-list" type="button" onmousedown="event.preventDefault(); window.applyRichFormatting('list')" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center text-slate-600 dark:text-gray-300 hover:bg-slate-300/70 dark:hover:bg-white/10 hover:text-slate-900 dark:hover:text-white transition-colors" title="Bullet List">
+          <button id="fmt-btn-list" type="button" onmousedown="event.preventDefault()" onclick="window.applyRichFormatting('list')" aria-label="Bullet List" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center text-slate-600 dark:text-gray-300 hover:bg-slate-300/70 dark:hover:bg-white/10 hover:text-slate-900 dark:hover:text-white transition-colors" title="Bullet List">
             <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" viewBox="0 0 24 24" fill="currentColor">
               <circle cx="3.5" cy="6" r="2.2"></circle>
               <rect x="8" y="4.2" width="13.5" height="3.6" rx="1.8"></rect>
@@ -656,12 +634,12 @@
           </button>
 
           <!-- 3. Bold ('B') -->
-          <button id="fmt-btn-bold" type="button" onmousedown="event.preventDefault(); window.applyRichFormatting('bold')" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center text-xs sm:text-sm font-extrabold text-slate-600 dark:text-gray-300 hover:bg-slate-300/70 dark:hover:bg-white/10 hover:text-slate-900 dark:hover:text-white transition-colors" title="Bold">
+          <button id="fmt-btn-bold" type="button" onmousedown="event.preventDefault()" onclick="window.applyRichFormatting('bold')" aria-label="Bold" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center text-xs sm:text-sm font-extrabold text-slate-600 dark:text-gray-300 hover:bg-slate-300/70 dark:hover:bg-white/10 hover:text-slate-900 dark:hover:text-white transition-colors" title="Bold">
             B
           </button>
 
           <!-- 4. Italic ('I') -->
-          <button id="fmt-btn-italic" type="button" onmousedown="event.preventDefault(); window.applyRichFormatting('italic')" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center text-slate-600 dark:text-gray-300 hover:bg-slate-300/70 dark:hover:bg-white/10 hover:text-slate-900 dark:hover:text-white transition-colors" title="Italic">
+          <button id="fmt-btn-italic" type="button" onmousedown="event.preventDefault()" onclick="window.applyRichFormatting('italic')" aria-label="Italic" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center text-slate-600 dark:text-gray-300 hover:bg-slate-300/70 dark:hover:bg-white/10 hover:text-slate-900 dark:hover:text-white transition-colors" title="Italic">
             <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
               <line x1="10" y1="4" x2="18" y2="4"></line>
               <line x1="6" y1="20" x2="14" y2="20"></line>
@@ -736,20 +714,20 @@
           </div>
           <span class="text-slate-400">›</span>
         </button>
-        <input id="import-backup-file-input" type="file" accept=".json,application/json" class="hidden" onchange="window.handleImportFileSelected(event)">
+        <input id="import-backup-file-input" type="file" accept=".json,application/json,text/plain" class="hidden" onchange="window.handleImportFileSelected(event)">
 
         <!-- Import Backup Confirmation Panel -->
         <div id="import-confirm-panel" class="hidden bg-slate-100 dark:bg-[#11131A] border border-brand/40 rounded-2xl p-4 space-y-3">
           <p class="text-xs font-bold text-slate-900 dark:text-white">Confirm Backup Import</p>
           <p id="import-file-summary" class="text-[11px] text-slate-500 dark:text-gray-400"></p>
-          <input id="import-mp-input" type="password" autocomplete="off" placeholder="Enter Master Password for this backup" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#0B0D12] border border-slate-300 dark:border-white/10 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-brand">
+          <input id="import-mp-input" type="password" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();window.confirmAndExecuteImport();}" placeholder="Enter Master Password for this backup" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#0B0D12] border border-slate-300 dark:border-white/10 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-brand">
           <div class="flex items-center justify-end gap-2">
             <button type="button" onclick="window.cancelImportBackup()" class="px-3 py-1.5 rounded-lg text-xs text-slate-500">Cancel</button>
-            <button type="button" onclick="window.confirmAndExecuteImport()" class="btn-interactive px-4 py-1.5 rounded-lg bg-brand text-white text-xs font-bold">Decrypt &amp; Merge Safely</button>
+            <button id="import-confirm-btn" type="button" onclick="window.confirmAndExecuteImport()" class="btn-interactive px-4 py-1.5 rounded-lg bg-brand text-white text-xs font-bold">Decrypt &amp; Merge Safely</button>
           </div>
         </div>
 
-        <!-- 3. Change PIN Accordion -->
+        <!-- 3. Change PIN Accordion (collapsed by default) -->
         <div class="bg-slate-50 dark:bg-[#141720] border border-slate-200 dark:border-white/5 rounded-2xl overflow-hidden">
           <button type="button" onclick="window.toggleSettingsAccordion('change-pin-panel')" class="btn-interactive w-full p-3.5 flex items-center justify-between text-left">
             <div class="flex items-center gap-3.5">
@@ -764,10 +742,10 @@
                 <p class="text-[11px] text-slate-400 dark:text-gray-400">Update 4-digit PIN for this device</p>
               </div>
             </div>
-            <span class="text-slate-400">⌄</span>
+            <span id="chevron-change-pin-panel" class="accordion-chevron text-slate-400">›</span>
           </button>
 
-          <div id="change-pin-panel" class="px-3.5 pb-3.5">
+          <div id="change-pin-panel" class="hidden px-3.5 pb-3.5">
             <div class="bg-slate-200/60 dark:bg-[#0D0F14] rounded-2xl p-3.5 space-y-3">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-xs font-medium text-slate-600 dark:text-gray-300">Current PIN</span>
@@ -793,7 +771,7 @@
                   <input type="password" inputmode="numeric" autocomplete="off" maxlength="1" data-pin-group="chg-cfm" data-index="0" class="pin-box w-9 h-10 rounded-lg bg-white dark:bg-[#191C26] border border-slate-300 dark:border-white/10 text-center text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-brand">
                   <input type="password" inputmode="numeric" autocomplete="off" maxlength="1" data-pin-group="chg-cfm" data-index="1" class="pin-box w-9 h-10 rounded-lg bg-white dark:bg-[#191C26] border border-slate-300 dark:border-white/10 text-center text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-brand">
                   <input type="password" inputmode="numeric" autocomplete="off" maxlength="1" data-pin-group="chg-cfm" data-index="2" class="pin-box w-9 h-10 rounded-lg bg-white dark:bg-[#191C26] border border-slate-300 dark:border-white/10 text-center text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-brand">
-                  <input type="password" inputmode="numeric" autocomplete="off" maxlength="1" data-pin-group="chg-cfm" data-index="3" class="pin-box w-9 h-10 rounded-lg bg-white dark:bg-[#191C26] border border-slate-300 dark:border-white/10 text-center text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-brand">
+                  <input type="password" inputmode="numeric" autocomplete="off" maxlength="1" data-pin-group="chg-cfm" data-index="3" onkeydown="if(event.key==='Enter'){event.preventDefault();window.handleChangePin();}" class="pin-box w-9 h-10 rounded-lg bg-white dark:bg-[#191C26] border border-slate-300 dark:border-white/10 text-center text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-brand">
                 </div>
               </div>
 
@@ -814,18 +792,18 @@
               </div>
               <div>
                 <p class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">Change Password</p>
-                <p class="text-[11px] text-slate-400 dark:text-gray-400">Naya Master Password + naya encryption key</p>
+                <p class="text-[11px] text-slate-400 dark:text-gray-400">New Master Password &amp; fresh encryption key</p>
               </div>
             </div>
-            <span class="text-slate-400">›</span>
+            <span id="chevron-change-password-panel" class="accordion-chevron text-slate-400">›</span>
           </button>
 
           <div id="change-password-panel" class="hidden px-3.5 pb-3.5">
             <div class="bg-slate-200/60 dark:bg-[#0D0F14] rounded-2xl p-3.5 space-y-2.5">
-              <input id="chg-pw-pin" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="Current 4-Digit Device PIN" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-[#191C26] border border-slate-300 dark:border-white/10 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-brand">
+              <input id="chg-pw-pin" type="password" inputmode="numeric" autocomplete="off" maxlength="4" oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)" placeholder="Current 4-Digit Device PIN" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-[#191C26] border border-slate-300 dark:border-white/10 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-brand">
               <input id="chg-pw-old" type="password" autocomplete="off" placeholder="Current Master Password" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-[#191C26] border border-slate-300 dark:border-white/10 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-brand">
               <input id="chg-pw-new" type="password" autocomplete="new-password" placeholder="New Master Password (min 8 chars)" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-[#191C26] border border-slate-300 dark:border-white/10 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-brand">
-              <input id="chg-pw-cfm" type="password" autocomplete="new-password" placeholder="Confirm New Master Password" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-[#191C26] border border-slate-300 dark:border-white/10 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-brand">
+              <input id="chg-pw-cfm" type="password" autocomplete="new-password" onkeydown="if(event.key==='Enter'){event.preventDefault();window.handleChangeMasterPassword();}" placeholder="Confirm New Master Password" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-[#191C26] border border-slate-300 dark:border-white/10 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-brand">
               <button type="button" onclick="window.handleChangeMasterPassword()" class="btn-interactive w-full py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold">
                 Update Master Password
               </button>
@@ -837,7 +815,7 @@
         <div class="bg-slate-50 dark:bg-[#141720] border border-slate-200 dark:border-white/5 rounded-2xl p-3.5 flex items-center justify-between gap-3">
           <div class="min-w-0">
             <p class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">Auto-lock</p>
-            <p class="text-[11px] text-slate-400 dark:text-gray-400">Idle ya background me jane par PIN maange</p>
+            <p class="text-[11px] text-slate-400 dark:text-gray-400">Require PIN after inactivity or backgrounding</p>
           </div>
           <select id="autolock-select" onchange="window.handleAutoLockChange(this.value)" aria-label="Auto-lock time" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#0D0F14] border border-slate-300 dark:border-white/10 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-brand">
             <option value="0">Off</option>
@@ -847,13 +825,16 @@
             <option value="60">1 hour</option>
           </select>
         </div>
+
+        <!-- Lock Now -->
         <button type="button" onclick="window.lockVaultNow()" class="btn-interactive w-full bg-slate-50 hover:bg-slate-100 dark:bg-[#141720] dark:hover:bg-[#191D28] border border-slate-200 dark:border-white/5 rounded-2xl p-3.5 flex items-center justify-between text-left">
           <div>
             <p class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">Lock Now</p>
-            <p class="text-[11px] text-slate-400 dark:text-gray-400">Vault abhi lock karo (PIN se khulega)</p>
+            <p class="text-[11px] text-slate-400 dark:text-gray-400">Lock the vault immediately (unlocks with PIN)</p>
           </div>
           <span class="text-slate-400">&#8250;</span>
         </button>
+
         <!-- 5. Logout Button -->
         <button type="button" onclick="window.handleLogout()" class="btn-interactive w-full py-3.5 rounded-2xl bg-[#4C1D24] hover:bg-[#60232C] border border-red-500/20 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
@@ -884,30 +865,31 @@
       </div>
     </div>
   </div>
+
   <!-- ======================== MODAL 4: MASTER PASSWORD CHANGED ON ANOTHER DEVICE (REKEY) ======================== -->
   <div id="rekey-modal" role="dialog" aria-modal="true" aria-label="Vault key changed" class="hidden fixed inset-0 z-[60] bg-black/75 glass-panel flex items-center justify-center p-4">
     <div class="w-full max-w-[400px] max-h-[92vh] overflow-y-auto bg-white dark:bg-[#181A22] border border-slate-200 dark:border-white/10 rounded-[24px] p-6 shadow-2xl">
-      <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Vault key badal gayi hai</h3>
-      <p class="text-xs text-slate-500 dark:text-gray-300 mt-2 leading-relaxed">Kisi doosre device par Master Password change hua hai. Is device ke unsynced changes safe hain. Naya Master Password daalo aur naya 4-digit PIN banao, changes merge ho jayenge.</p>
+      <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Vault Key Changed</h3>
+      <p class="text-xs text-slate-500 dark:text-gray-300 mt-2 leading-relaxed">Your Master Password was updated on another device. Unsynced changes on this device are safe. Enter the new Master Password and create a new 4-digit PIN to merge your changes.</p>
       <div id="rekey-error" role="alert" class="hidden mt-3 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-400 font-medium"></div>
       <div class="mt-4 space-y-3">
-        <input id="rekey-mp-input" type="password" autocomplete="current-password" spellcheck="false" placeholder="New Master Password" aria-label="New Master Password" class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-[#101218] border border-slate-200 dark:border-white/5 text-sm font-mono text-slate-900 dark:text-white focus:outline-none focus:border-brand">
+        <input id="rekey-mp-input" type="password" autocomplete="current-password" spellcheck="false" onkeydown="if(event.key==='Enter'){event.preventDefault();window.handleRekeyUnlock();}" placeholder="New Master Password" aria-label="New Master Password" class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-[#101218] border border-slate-200 dark:border-white/5 text-sm font-mono text-slate-900 dark:text-white focus:outline-none focus:border-brand">
         <div class="flex items-center justify-between gap-3">
           <span class="text-xs font-semibold text-slate-800 dark:text-gray-200">New PIN</span>
           <div class="flex items-center gap-2">
-                <input type="password" inputmode="numeric" autocomplete="off" maxlength="1" data-pin-group="rekey-create" data-index="0" class="pin-box w-11 h-12 rounded-xl bg-white dark:bg-[#0D0F14] border border-slate-300 dark:border-white/10 text-center text-lg font-bold text-indigo-400 focus:outline-none focus:border-brand">
-                <input type="password" inputmode="numeric" autocomplete="off" maxlength="1" data-pin-group="rekey-create" data-index="1" class="pin-box w-11 h-12 rounded-xl bg-white dark:bg-[#0D0F14] border border-slate-300 dark:border-white/10 text-center text-lg font-bold text-indigo-400 focus:outline-none focus:border-brand">
-                <input type="password" inputmode="numeric" autocomplete="off" maxlength="1" data-pin-group="rekey-create" data-index="2" class="pin-box w-11 h-12 rounded-xl bg-white dark:bg-[#0D0F14] border border-slate-300 dark:border-white/10 text-center text-lg font-bold text-indigo-400 focus:outline-none focus:border-brand">
-                <input type="password" inputmode="numeric" autocomplete="off" maxlength="1" data-pin-group="rekey-create" data-index="3" class="pin-box w-11 h-12 rounded-xl bg-white dark:bg-[#0D0F14] border border-slate-300 dark:border-white/10 text-center text-lg font-bold text-indigo-400 focus:outline-none focus:border-brand">
+            <input type="password" inputmode="numeric" autocomplete="off" maxlength="1" data-pin-group="rekey-create" data-index="0" class="pin-box w-11 h-12 rounded-xl bg-white dark:bg-[#0D0F14] border border-slate-300 dark:border-white/10 text-center text-lg font-bold text-indigo-400 focus:outline-none focus:border-brand">
+            <input type="password" inputmode="numeric" autocomplete="off" maxlength="1" data-pin-group="rekey-create" data-index="1" class="pin-box w-11 h-12 rounded-xl bg-white dark:bg-[#0D0F14] border border-slate-300 dark:border-white/10 text-center text-lg font-bold text-indigo-400 focus:outline-none focus:border-brand">
+            <input type="password" inputmode="numeric" autocomplete="off" maxlength="1" data-pin-group="rekey-create" data-index="2" class="pin-box w-11 h-12 rounded-xl bg-white dark:bg-[#0D0F14] border border-slate-300 dark:border-white/10 text-center text-lg font-bold text-indigo-400 focus:outline-none focus:border-brand">
+            <input type="password" inputmode="numeric" autocomplete="off" maxlength="1" data-pin-group="rekey-create" data-index="3" class="pin-box w-11 h-12 rounded-xl bg-white dark:bg-[#0D0F14] border border-slate-300 dark:border-white/10 text-center text-lg font-bold text-indigo-400 focus:outline-none focus:border-brand">
           </div>
         </div>
         <div class="flex items-center justify-between gap-3">
           <span class="text-xs font-semibold text-slate-500 dark:text-gray-400">Confirm PIN</span>
           <div class="flex items-center gap-2">
-                <input type="password" inputmode="numeric" autocomplete="off" maxlength="1" data-pin-group="rekey-confirm" data-index="0" class="pin-box w-11 h-12 rounded-xl bg-white dark:bg-[#0D0F14] border border-slate-300 dark:border-white/10 text-center text-lg font-bold text-indigo-400 focus:outline-none focus:border-brand">
-                <input type="password" inputmode="numeric" autocomplete="off" maxlength="1" data-pin-group="rekey-confirm" data-index="1" class="pin-box w-11 h-12 rounded-xl bg-white dark:bg-[#0D0F14] border border-slate-300 dark:border-white/10 text-center text-lg font-bold text-indigo-400 focus:outline-none focus:border-brand">
-                <input type="password" inputmode="numeric" autocomplete="off" maxlength="1" data-pin-group="rekey-confirm" data-index="2" class="pin-box w-11 h-12 rounded-xl bg-white dark:bg-[#0D0F14] border border-slate-300 dark:border-white/10 text-center text-lg font-bold text-indigo-400 focus:outline-none focus:border-brand">
-                <input type="password" inputmode="numeric" autocomplete="off" maxlength="1" data-pin-group="rekey-confirm" data-index="3" class="pin-box w-11 h-12 rounded-xl bg-white dark:bg-[#0D0F14] border border-slate-300 dark:border-white/10 text-center text-lg font-bold text-indigo-400 focus:outline-none focus:border-brand">
+            <input type="password" inputmode="numeric" autocomplete="off" maxlength="1" data-pin-group="rekey-confirm" data-index="0" class="pin-box w-11 h-12 rounded-xl bg-white dark:bg-[#0D0F14] border border-slate-300 dark:border-white/10 text-center text-lg font-bold text-indigo-400 focus:outline-none focus:border-brand">
+            <input type="password" inputmode="numeric" autocomplete="off" maxlength="1" data-pin-group="rekey-confirm" data-index="1" class="pin-box w-11 h-12 rounded-xl bg-white dark:bg-[#0D0F14] border border-slate-300 dark:border-white/10 text-center text-lg font-bold text-indigo-400 focus:outline-none focus:border-brand">
+            <input type="password" inputmode="numeric" autocomplete="off" maxlength="1" data-pin-group="rekey-confirm" data-index="2" class="pin-box w-11 h-12 rounded-xl bg-white dark:bg-[#0D0F14] border border-slate-300 dark:border-white/10 text-center text-lg font-bold text-indigo-400 focus:outline-none focus:border-brand">
+            <input type="password" inputmode="numeric" autocomplete="off" maxlength="1" data-pin-group="rekey-confirm" data-index="3" onkeydown="if(event.key==='Enter'){event.preventDefault();window.handleRekeyUnlock();}" class="pin-box w-11 h-12 rounded-xl bg-white dark:bg-[#0D0F14] border border-slate-300 dark:border-white/10 text-center text-lg font-bold text-indigo-400 focus:outline-none focus:border-brand">
           </div>
         </div>
         <button id="rekey-submit-btn" type="button" onclick="window.handleRekeyUnlock()" class="btn-interactive w-full py-3.5 rounded-2xl bg-brand hover:bg-brand-hover text-white font-bold text-sm brand-btn-glow">Unlock &amp; Merge</button>
@@ -925,7 +907,7 @@
       box.id = "boot-error";
       box.setAttribute("role", "alert");
       box.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;padding:14px 16px;border-radius:14px;background:#b91c1c;color:#fff;font:600 13px/1.4 sans-serif;text-align:center";
-      box.appendChild(document.createTextNode("NotyPad load nahi ho paya. Internet check karo aur page reload karo. "));
+      box.appendChild(document.createTextNode("NotyPad could not load. Check your internet connection and reload the page. "));
       var btn = document.createElement("button");
       btn.textContent = "Reload";
       btn.style.cssText = "margin-left:8px;padding:6px 12px;border-radius:10px;border:0;font-weight:700";
@@ -1026,7 +1008,7 @@
 
     function applyThemeColorMeta() {
       const isDark = document.documentElement.classList.contains("dark");
-      const color = isDark ? "#0E1015" : "#ECEFF6";
+      const color = isDark ? "#0E1015" : "#F4F6FB";
       document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", color));
     }
     applyThemeColorMeta();
@@ -1251,9 +1233,9 @@
 
     const WEAK_PASSWORDS = new Set(["12345678", "123456789", "1234567890", "password", "password1", "qwertyui", "qwerty123", "11111111", "00000000", "abcd1234", "iloveyou"]);
     function validateNewPassword(pw) {
-      if (!pw || pw.length < MIN_NEW_PASSWORD_LENGTH) return `Master Password kam se kam ${MIN_NEW_PASSWORD_LENGTH} characters ka hona chahiye.`;
-      if (/^(.)\1+$/.test(pw)) return "Master Password me ek hi character baar baar nahi ho sakta.";
-      if (WEAK_PASSWORDS.has(pw.toLowerCase())) return "Ye Master Password bahut common hai. Koi aur choose karo.";
+      if (!pw || pw.length < MIN_NEW_PASSWORD_LENGTH) return `Master Password must be at least ${MIN_NEW_PASSWORD_LENGTH} characters long.`;
+      if (/^(.)\1+$/.test(pw)) return "Master Password cannot repeat a single character.";
+      if (WEAK_PASSWORDS.has(pw.toLowerCase())) return "This Master Password is too common. Choose a stronger one.";
       return "";
     }
 
@@ -1265,15 +1247,16 @@
     let notesList = [];
     let deletedNoteTombstones = [];
     let syncBaseRevision = 0;
-    let syncBaseFingerprints = null;     // note fingerprints at this device's last sync (kept only inside the encrypted local payload)
+    let syncBaseFingerprints = null;
     let currentRemoteEnvelope = null;
-    let vaultCreationAllowed = false;    // true only when cloud was reachable and positively has no vault
+    let vaultCreationAllowed = false;
     let persistQueue = Promise.resolve();
-    let editCounter = 0;                 // bumps on every local change
+    let editCounter = 0;
     let cloudSyncTimer = null;
     let cloudSyncRetryCount = 0;
     let cloudSyncRetryTimer = null;
-    let sessionToken = 0;                // bumps on logout / lock so late async work cannot touch a closed session
+    let sessionToken = 0;
+    let lastStatusText = "Saved";
 
     let currentSection = "notes";
     let searchQuery = "";
@@ -1292,6 +1275,7 @@
     let pendingDeleteId = null;
     let isEmptyingTrash = false;
     let pendingImportData = null;
+    let isImportingBackup = false;
     let enteredPin = "";
     let isUnlocking = false;
     let rekeyOpen = false;
@@ -1305,6 +1289,7 @@
     // 6. STATUS INDICATOR ENGINE
     // ============================================================================
     function updateStatusIndicator(statusText) {
+      lastStatusText = statusText;
       const mobileBadge = $("status-badge-mobile");
       const mobileDot = $("status-dot-mobile");
       const mobileLabel = $("status-text-mobile");
@@ -1371,8 +1356,7 @@
       return ANY_TAG_RE.test(String(str || ""));
     }
 
-    // Notes saved by an older build could contain double-escaped entities (for example "&amp;amp;").
-    // Convert them back to clean rich-text HTML once, on load.
+    // Notes saved by an older build could contain double-escaped entities.
     function repairLegacyContent(content) {
       const str = String(content || "");
       if (!str || looksLikeHtml(str)) return str;
@@ -1385,10 +1369,9 @@
       return "<div>" + escapeHtml(decoded) + "</div>";
     }
 
-    const ALLOWED_RICH_TAGS = new Set(["H1", "H2", "H3", "UL", "LI", "B", "STRONG", "I", "EM", "BR", "DIV", "P"]);
+    const ALLOWED_RICH_TAGS = new Set(["H1", "H2", "H3", "UL", "OL", "LI", "B", "STRONG", "I", "EM", "BR", "DIV", "P"]);
     const DROPPED_RICH_TAGS = new Set(["STYLE", "SCRIPT", "NOSCRIPT", "TEMPLATE", "HEAD", "TITLE", "META", "LINK", "IFRAME", "OBJECT", "EMBED"]);
 
-    // Safe HTML sanitizer for rich-text notes: rebuilds output from an allow-list, never trusts input markup.
     function sanitizeRichNoteHtml(rawContent) {
       if (!rawContent) return "";
       const str = String(rawContent);
@@ -1533,8 +1516,6 @@
       };
     }
 
-    // 3-way merge. baseFps = fingerprints at last sync of this device (or null when unknown).
-    // Rule: nothing is silently thrown away. When both sides changed a note, the other version is kept as a conflict copy.
     async function mergeConcurrentNotes(localNotes, remoteNotes, baseFps, tombstones) {
       const localMap = new Map((localNotes || []).filter((n) => n && n.id).map((n) => [sanitizeId(n.id), { ...n, id: sanitizeId(n.id) }]));
       const remoteMap = new Map((remoteNotes || []).filter((n) => n && n.id).map((n) => [sanitizeId(n.id), { ...n, id: sanitizeId(n.id) }]));
@@ -1583,7 +1564,7 @@
     function getBaseFingerprintsFromMeta(syncMeta) {
       if (!syncMeta || typeof syncMeta !== "object") return null;
       if (syncMeta.baseFingerprints && typeof syncMeta.baseFingerprints === "object") return syncMeta.baseFingerprints;
-      if (Array.isArray(syncMeta.history)) {   // payloads written by older NotyPad builds
+      if (Array.isArray(syncMeta.history)) {
         const entry = syncMeta.history.find((e) => Number(e && e.revision) === Number(syncMeta.baseRevision));
         if (entry && entry.fingerprints && typeof entry.fingerprints === "object") return entry.fingerprints;
       }
@@ -1644,7 +1625,7 @@
     }
 
     function makeTooLargeError() {
-      const err = new Error("Vault bahut bada ho gaya (cloud limit). Purane notes ya Trash saaf karo, ya backup export karke kuch notes hatao.");
+      const err = new Error("Vault is too large for cloud sync. Clear old notes or empty Trash, or export a backup and remove large notes.");
       err.code = "VAULT_TOO_LARGE";
       return err;
     }
@@ -1700,10 +1681,9 @@
       if (Date.now() - lastVaultSizeWarning < 10 * 60 * 1000) return;
       lastVaultSizeWarning = Date.now();
       const pct = Math.min(100, Math.round((ciphertextLength / MAX_ENCRYPTED_CHARS) * 100));
-      showToast(`Vault ${pct}% full hai. Purane notes ya Trash saaf karo, warna cloud sync band ho jayega.`, "warn", 8000);
+      showToast(`Vault is ${pct}% full. Clear old notes or Trash to keep cloud sync working.`, "warn", 8000);
     }
 
-    // Writes the encrypted vault to IndexedDB immediately. Works offline. Marks it as "pending cloud sync".
     async function saveLocalNow() {
       if (!activeDEK) return;
       const localEnv = await idbGet("encrypted_vault_envelope");
@@ -1727,7 +1707,6 @@
       await idbSet("encrypted_vault_envelope", { ...pendingEnvelope, hasPendingSync: true });
     }
 
-    // Call after EVERY change to notes. Local save is immediate, cloud sync is debounced.
     async function persistVaultChanges() {
       if (!activeDEK) return false;
       editCounter++;
@@ -1737,7 +1716,7 @@
       } catch (err) {
         console.error("NotyPad local save failed:", err && err.message);
         updateStatusIndicator("Sync Error");
-        showToast("Local save fail ho gaya: " + ((err && err.message) || "unknown error"), "error", 7000);
+        showToast("Local save failed: " + ((err && err.message) || "unknown error"), "error", 7000);
         return false;
       }
       scheduleCloudSync();
@@ -1779,10 +1758,10 @@
     let syncErrorToastShown = false;
     function describeSyncError(err) {
       const code = (err && err.code) || "";
-      if (code === "permission-denied") return "Cloud ne write reject kiya. Firestore rules aur login check karo.";
-      if (code === "unauthenticated") return "Login session expire ho gaya. Logout karke dobara login karo.";
-      if (code === "resource-exhausted") return "Firebase quota khatam ho gaya hai. Thodi der baad try hoga.";
-      return "Cloud sync fail hua, dobara try hoga.";
+      if (code === "permission-denied") return "Cloud rejected write. Check Firestore rules and sign-in status.";
+      if (code === "unauthenticated") return "Sign-in session expired. Please log out and sign in again.";
+      if (code === "resource-exhausted") return "Firebase quota reached. Sync will retry shortly.";
+      return "Cloud sync failed. Retrying automatically.";
     }
 
     function handleSyncError(err) {
@@ -1810,7 +1789,6 @@
       return false;
     }
 
-    // After a successful cloud commit: remember it as the new sync base and refresh local state.
     async function adoptCommitted(committedEnvelope, committedPayload, startCounter) {
       const committedFps = await fingerprintNotes(committedPayload.notes);
       syncBaseRevision = Number(committedEnvelope.revision) || 0;
@@ -1826,7 +1804,6 @@
         return;
       }
 
-      // User kept editing while the transaction was running: keep newer local changes (3-way merge in memory).
       deletedNoteTombstones = mergeTombstoneArrays(deletedNoteTombstones, committedPayload.tombstones);
       for (let attempt = 0; attempt < 5; attempt++) {
         const counterBefore = editCounter;
@@ -1893,7 +1870,7 @@
         committedPayload = payload;
       });
 
-      if (session !== sessionToken || !activeDEK) return false;   // logged out or locked while syncing
+      if (session !== sessionToken || !activeDEK) return false;
       await adoptCommitted(committedEnvelope, committedPayload, startCounter);
       cloudSyncRetryCount = 0;
       syncErrorToastShown = false;
@@ -1925,7 +1902,6 @@
       } catch (_) {}
     }
 
-    // Pull newer changes made on another device (focus, visibility, timer).
     function isNoteModalOpen() {
       const m = $("note-modal");
       return !!m && !m.classList.contains("hidden");
@@ -1942,7 +1918,7 @@
         if ((Number(remoteEnv.revision) || 0) <= knownRevision) return false;
         const localEnv = await idbGet("encrypted_vault_envelope");
         if ((localEnv && localEnv.hasPendingSync) || cloudSyncTimer) {
-          return syncCloudTask();      // there are local changes: merge both sides
+          return syncCloudTask();
         }
         const startCounter = editCounter;
         const payload = await decryptEnvelopeStrict(remoteEnv, activeDEK);
@@ -1962,31 +1938,40 @@
       });
     }
 
-    // Runs right after the vault is unlocked: reconcile local copy with the cloud copy.
-    async function syncOnUnlock(localEnvelope) {
+    // Queue-safe unlock reconciliation so immediate edits after unlock are never overwritten
+    function syncOnUnlock(localEnvelope) {
       if (!activeDEK) return;
       if (!navigator.onLine) {
         updateStatusIndicator("Offline");
         return;
       }
-      try {
+      queueTask(async () => {
+        if (!activeDEK || !navigator.onLine) return;
+        const session = sessionToken;
+        const startCounter = editCounter;
         updateStatusIndicator("Syncing");
         const remoteEnv = await fetchRemoteVaultDocument();
+        if (session !== sessionToken || !activeDEK) return;
         if (!remoteEnv) {
-          await flushCloudSync();     // cloud copy missing: upload ours
+          await syncCloudTask();
           return;
         }
         currentRemoteEnvelope = remoteEnv;
-        if (localEnvelope && localEnvelope.hasPendingSync) {
-          await flushCloudSync();
+        const latestLocalEnv = await idbGet("encrypted_vault_envelope");
+        const hasPending = Boolean((latestLocalEnv && latestLocalEnv.hasPendingSync) || (localEnvelope && localEnvelope.hasPendingSync) || editCounter !== startCounter);
+        if (hasPending) {
+          await syncCloudTask();
           return;
         }
         const localRev = Number(localEnvelope && localEnvelope.revision) || 0;
         const remoteRev = Number(remoteEnv.revision) || 0;
         if (remoteRev > localRev) {
-          const session = sessionToken;
           const remotePayload = await decryptEnvelopeStrict(remoteEnv, activeDEK);
           if (session !== sessionToken || !activeDEK) return;
+          if (editCounter !== startCounter) {
+            await syncCloudTask();
+            return;
+          }
           notesList = remotePayload.notes;
           deletedNoteTombstones = remotePayload.tombstones;
           syncBaseRevision = remoteRev;
@@ -1997,11 +1982,9 @@
         } else if (remoteRev === localRev) {
           updateStatusIndicator("Synced");
         } else {
-          await flushCloudSync();
+          await syncCloudTask();
         }
-      } catch (err) {
-        handleSyncError(err);
-      }
+      }).catch(handleSyncError);
     }
 
     window.addEventListener("online", () => {
@@ -2023,10 +2006,23 @@
         const el = $(id);
         if (el) el.innerHTML = "";
       });
-      const titleInp = $("modal-note-title");
-      if (titleInp) titleInp.value = "";
-      const newChecklistInp = $("modal-new-item-input");
-      if (newChecklistInp) newChecklistInp.value = "";
+      [
+        "modal-note-title",
+        "modal-new-item-input",
+        "search-input",
+        "chg-pw-pin",
+        "chg-pw-old",
+        "chg-pw-new",
+        "chg-pw-cfm",
+        "import-mp-input",
+        "rekey-mp-input"
+      ].forEach((id) => {
+        const el = $(id);
+        if (el) el.value = "";
+      });
+      ["chg-old", "chg-new", "chg-cfm", "rekey-create", "rekey-confirm"].forEach(clearPinGroupInputs);
+      const clearSearchBtn = $("clear-search-btn");
+      if (clearSearchBtn) clearSearchBtn.classList.add("hidden");
       searchTextCache.clear();
     }
 
@@ -2048,6 +2044,8 @@
       rekeyOpen = false;
       if (modalAutosaveTimer) clearTimeout(modalAutosaveTimer);
       if (modalErrorTimer) clearTimeout(modalErrorTimer);
+      modalAutosaveTimer = null;
+      modalErrorTimer = null;
       pendingDeleteId = null;
       isEmptyingTrash = false;
       releaseModalState();
@@ -2065,6 +2063,10 @@
       editingNoteId = null;
       modalOriginalNoteSnapshot = null;
       modalChecklistItems = [];
+      pendingImportData = null;
+      isImportingBackup = false;
+      searchQuery = "";
+      currentSection = "notes";
       enteredPin = "";
       cloudSyncRetryCount = 0;
       syncErrorToastShown = false;
@@ -2081,11 +2083,11 @@
 
     function friendlyAuthError(err) {
       const code = (err && err.code) || "";
-      if (code === "auth/unauthorized-domain") return "Ye website Firebase ke Authorized domains me add nahi hai.";
-      if (code === "auth/network-request-failed") return "Internet connection check karo aur dobara try karo.";
-      if (code === "auth/popup-blocked") return "Browser ne login popup block kiya. Popups allow karo.";
-      if (code === "auth/too-many-requests") return "Bahut zyada attempts. Thodi der baad try karo.";
-      return (err && err.message) || "Google Sign-In fail ho gaya.";
+      if (code === "auth/unauthorized-domain") return "This domain is not listed under Firebase Authorized domains.";
+      if (code === "auth/network-request-failed") return "Check your internet connection and try again.";
+      if (code === "auth/popup-blocked") return "Your browser blocked the login popup. Please allow popups and retry.";
+      if (code === "auth/too-many-requests") return "Too many attempts. Please try again later.";
+      return (err && err.message) || "Google Sign-In failed.";
     }
 
     let authSettled = false;
@@ -2116,7 +2118,7 @@
       const isAuthorizedEmail = emailLower === AUTHORIZED_EMAIL.toLowerCase();
       if (!isAuthorizedEmail || user.emailVerified === false) {
         if (!isAuthorizedEmail) {
-          try { await deleteUser(user); } catch (_) {}   // do not leave stray accounts in Firebase Auth
+          try { await deleteUser(user); } catch (_) {}
         }
         try { await signOut(auth); } catch (_) {}
         settleAuthUi(true);
@@ -2125,7 +2127,7 @@
         return;
       }
 
-      if (currentUser && currentUser.uid === user.uid && activeDEK) return;   // already unlocked, nothing to redo
+      if (currentUser && currentUser.uid === user.uid && activeDEK) return;
 
       currentUser = user;
       if (deniedBox) deniedBox.classList.add("hidden");
@@ -2138,7 +2140,7 @@
       try {
         await evaluateDeviceUnlockFlow();
       } catch (err) {
-        prepareSetupScreen({ blockedMessage: "Vault load karte waqt error aaya: " + ((err && err.message) || "unknown") });
+        prepareSetupScreen({ blockedMessage: "Error loading vault: " + ((err && err.message) || "unknown error") });
       }
     });
 
@@ -2168,7 +2170,7 @@
         }
         const finalCode = (err && err.code) || "";
         if (finalCode === "auth/popup-closed-by-user" || finalCode === "auth/cancelled-popup-request") {
-          showLoginError("Sign-in cancel ho gaya. Dobara try karo.");
+          showLoginError("Sign-in was canceled. Please try again.");
         } else {
           showLoginError(friendlyAuthError(err));
         }
@@ -2214,7 +2216,7 @@
       retryBtn.classList.add("hidden");
 
       if (blockedMessage) {
-        cardTitle.textContent = "Vault load nahi hua";
+        cardTitle.textContent = "Could Not Load Vault";
         mpLabel.textContent = "ENTER MASTER PASSWORD";
         confirmWrap.classList.add("hidden");
         submitBtn.disabled = true;
@@ -2236,7 +2238,7 @@
       try {
         await evaluateDeviceUnlockFlow();
       } catch (err) {
-        prepareSetupScreen({ blockedMessage: "Dobara try fail hua: " + ((err && err.message) || "unknown") });
+        prepareSetupScreen({ blockedMessage: "Retry failed: " + ((err && err.message) || "unknown error") });
       }
     };
 
@@ -2249,7 +2251,7 @@
         localPinWrap = await idbGet("device_pin_wrap");
         localCachedEnvelope = await idbGet("encrypted_vault_envelope");
       } catch (_) {
-        prepareSetupScreen({ blockedMessage: "Browser storage (IndexedDB) kaam nahi kar raha. Private/Incognito mode band karke dobara try karo." });
+        prepareSetupScreen({ blockedMessage: "Browser storage (IndexedDB) is unavailable. Disable Private/Incognito mode and retry." });
         return;
       }
 
@@ -2282,14 +2284,13 @@
       }
 
       if (!activeEnvelope) {
-        // This would be a brand-new vault. Only allowed when the cloud was reachable and positively has no vault.
         if (!navigator.onLine) {
-          prepareSetupScreen({ blockedMessage: "Pehli baar setup ke liye internet chahiye. Internet on karke Retry dabao." });
+          prepareSetupScreen({ blockedMessage: "An internet connection is required for first-time setup. Connect and tap Retry." });
           return;
         }
         if (!remoteFetchOk) {
           const reason = remoteFetchError && remoteFetchError.message ? ` (${remoteFetchError.message})` : "";
-          prepareSetupScreen({ blockedMessage: "Cloud se vault load nahi ho paya" + reason + ". Retry karo." });
+          prepareSetupScreen({ blockedMessage: "Could not load vault from cloud" + reason + ". Please retry." });
           return;
         }
         vaultCreationAllowed = true;
@@ -2321,14 +2322,14 @@
       try {
         cachedEnvelope = await idbGet("encrypted_vault_envelope");
       } catch (_) {
-        showSetupError("Browser storage (IndexedDB) kaam nahi kar raha.");
+        showSetupError("Browser storage (IndexedDB) is unavailable.");
         return;
       }
       const candidates = buildUnlockCandidates(cachedEnvelope);
       const isNewVault = candidates.length === 0;
 
       if (isNewVault && !vaultCreationAllowed) {
-        showSetupError("Cloud vault ka status confirm nahi hua. Retry dabao.");
+        showSetupError("Cloud vault status could not be confirmed. Tap Retry.");
         return;
       }
       if (isNewVault) {
@@ -2370,7 +2371,7 @@
           const vaultRef = doc(db, VAULT_COLLECTION, VAULT_DOC_ID);
           await runTransaction(db, async (transaction) => {
             const existing = await transaction.get(vaultRef);
-            if (existing.exists()) throw new Error("A vault already exists in Firebase. Setup stopped to prevent overwriting it. Please reload and unlock the existing vault.");
+            if (existing.exists()) throw new Error("A vault already exists in Firebase. Setup stopped to prevent overwriting it. Reload and unlock the existing vault.");
             transaction.set(vaultRef, envelope);
           });
 
@@ -2395,7 +2396,7 @@
           }
           if (!unlocked) throw new Error("Incorrect Master Password. Could not decrypt your vault.");
           if (candidates[0].pending && unlocked.cand !== candidates[0]) {
-            throw new Error("Is device par unsynced changes purane Master Password se locked hain. Pehle purana Master Password daalo (changes sync ho jayenge). Purana yaad nahi hai to browser data clear karke naye sire se unlock karo, magar unsynced changes chali jayengi.");
+            throw new Error("Unsynced local changes on this device are encrypted with your previous Master Password. Enter the previous Master Password first to sync them.");
           }
 
           const env = unlocked.cand.env;
@@ -2491,17 +2492,30 @@
       }
     });
 
-    async function handleWrongPin(localPinWrap) {
+    async function recordFailedPinAttempt(localPinWrap, { fromSettings = false } = {}) {
       const attempts = (localPinWrap.failedAttempts || 0) + 1;
-      enteredPin = "";
-      renderPinUnlockSlots();
       if (attempts >= 5) {
         try { await idbDelete("device_pin_wrap"); } catch (_) {}
-        await window.switchToMasterPasswordReset("Too many failed PIN attempts (5/5). Local PIN cleared for security. Please unlock with your Master Password.");
-      } else {
-        try { await idbSet("device_pin_wrap", { ...localPinWrap, failedAttempts: attempts }); } catch (_) {}
+        const msg = "Too many failed PIN attempts (5/5). Local PIN cleared for security. Please unlock with your Master Password.";
+        if (fromSettings) {
+          window.closeSettingsModal();
+          resetSessionState();
+          await evaluateDeviceUnlockFlow();
+          showSetupError(msg);
+        } else {
+          enteredPin = "";
+          renderPinUnlockSlots();
+          await window.switchToMasterPasswordReset(msg);
+        }
+        return { lockedOut: true, attempts };
+      }
+      try { await idbSet("device_pin_wrap", { ...localPinWrap, failedAttempts: attempts }); } catch (_) {}
+      if (!fromSettings) {
+        enteredPin = "";
+        renderPinUnlockSlots();
         showPinError(`Incorrect PIN (${attempts}/5 attempts).`);
       }
+      return { lockedOut: false, attempts };
     }
 
     window.submitPinUnlock = async function () {
@@ -2522,7 +2536,7 @@
           localPinWrap = await idbGet("device_pin_wrap");
           localEnvelope = await idbGet("encrypted_vault_envelope");
         } catch (_) {
-          showPinError("Browser storage error. Page reload karke dobara try karo.");
+          showPinError("Browser storage error. Reload the page and try again.");
           return;
         }
         if (!localPinWrap || !localEnvelope) {
@@ -2534,7 +2548,7 @@
         try {
           dek = await unwrapDEKWithSecret(localPinWrap, pin);
         } catch (_) {
-          await handleWrongPin(localPinWrap);
+          await recordFailedPinAttempt(localPinWrap, { fromSettings: false });
           return;
         }
 
@@ -2544,7 +2558,7 @@
         } catch (_) {
           enteredPin = "";
           renderPinUnlockSlots();
-          showPinError("PIN sahi hai lekin vault decrypt nahi hua. 'Forgot PIN' se Master Password use karo.");
+          showPinError("PIN is valid, but the vault could not be decrypted. Use 'Forgot PIN' to unlock with your Master Password.");
           return;
         }
 
@@ -2577,12 +2591,12 @@
       showOnlyScreen("vault-app");
       const select = $("autolock-select");
       if (select) select.value = String(autoLockMinutes);
-      renderAllNotes();
+      window.switchSection("notes");
       startSessionTimers();
     }
 
     // ============================================================================
-    // 13. MASTER PASSWORD CHANGED ON ANOTHER DEVICE (REKEY), LOCK, LOGOUT, IDLE TIMERS
+    // 13. MASTER PASSWORD CHANGED ON ANOTHER DEVICE (REKEY), LOCK, LOGOUT, TIMERS
     // ============================================================================
     function openRekeyModal() {
       if (rekeyOpen || !activeDEK) return;
@@ -2602,10 +2616,10 @@
       const mp = $("rekey-mp-input").value;
       const pinCreate = getPinFromGroup("rekey-create");
       const pinConfirm = getPinFromGroup("rekey-confirm");
-      if (!mp) return fail("Naya Master Password daalo.");
-      if (!/^\d{4}$/.test(pinCreate)) return fail("Valid 4-digit PIN daalo.");
-      if (pinCreate !== pinConfirm) return fail("PIN aur confirm PIN match nahi hue.");
-      if (!navigator.onLine) return fail("Internet chahiye.");
+      if (!mp) return fail("Please enter your new Master Password.");
+      if (!/^\d{4}$/.test(pinCreate)) return fail("Please enter a valid 4-digit PIN.");
+      if (pinCreate !== pinConfirm) return fail("PIN and confirm PIN do not match.");
+      if (!navigator.onLine) return fail("An internet connection is required.");
       if (isUnlocking) return;
 
       isUnlocking = true;
@@ -2614,7 +2628,7 @@
       btn.textContent = "Merging...";
       try {
         const remoteEnv = await fetchRemoteVaultDocument();
-        if (!remoteEnv) throw new Error("Cloud vault nahi mila.");
+        if (!remoteEnv) throw new Error("Cloud vault not found.");
         let newDEK;
         try {
           newDEK = await unwrapDEKWithSecret(remoteEnv.mpWrap, mp);
@@ -2642,10 +2656,10 @@
         rekeyOpen = false;
         $("rekey-modal").classList.add("hidden");
         renderAllNotes();
-        showToast("Merge ho gaya. Naye Master Password se vault unlock hai.", "info", 5000);
+        showToast("Merged successfully. Vault is now unlocked with your new Master Password.", "info", 5000);
         await flushCloudSync();
       } catch (err) {
-        fail((err && err.message) || "Rekey fail hua.");
+        fail((err && err.message) || "Rekey failed.");
       } finally {
         isUnlocking = false;
         btn.disabled = false;
@@ -2696,11 +2710,21 @@
       pullIntervalId = null;
     }
 
+    function flushPendingEditsNow() {
+      if (!activeDEK) return;
+      if (modalAutosaveTimer) {
+        clearTimeout(modalAutosaveTimer);
+        modalAutosaveTimer = null;
+        autosaveModalNote();
+      }
+      if (cloudSyncTimer) flushCloudSync();
+    }
+
     document.addEventListener("visibilitychange", () => {
       if (!activeDEK) return;
       if (document.hidden) {
         hiddenAtTs = Date.now();
-        if (cloudSyncTimer) flushCloudSync();
+        flushPendingEditsNow();
       } else {
         const hiddenFor = hiddenAtTs ? Date.now() - hiddenAtTs : 0;
         hiddenAtTs = 0;
@@ -2710,6 +2734,20 @@
           lastActivityTs = Date.now();
           pullRemoteChanges();
         }
+      }
+    });
+
+    window.addEventListener("pagehide", () => {
+      flushPendingEditsNow();
+    });
+
+    window.addEventListener("beforeunload", (e) => {
+      if (!activeDEK) return;
+      const hasPendingWork = Boolean(modalAutosaveTimer || cloudSyncTimer);
+      flushPendingEditsNow();
+      if (hasPendingWork) {
+        e.preventDefault();
+        e.returnValue = "";
       }
     });
 
@@ -2726,7 +2764,7 @@
       try {
         await evaluateDeviceUnlockFlow();
       } catch (err) {
-        prepareSetupScreen({ blockedMessage: "Lock ke baad vault load nahi hua: " + ((err && err.message) || "unknown") });
+        prepareSetupScreen({ blockedMessage: "Could not load vault after locking: " + ((err && err.message) || "unknown error") });
       }
     }
 
@@ -2750,32 +2788,44 @@
       settleAuthUi(true);
       showOnlyScreen("auth-screen");
     };
+
     // ============================================================================
     // 14. RENDERING UNIFORM NOTES, CHECKLISTS & TRASH CARDS
     // ============================================================================
     window.switchSection = function (sec) {
       currentSection = sec;
-      const tabAll = document.getElementById("tab-all-notes");
-      const tabTrash = document.getElementById("tab-trash-notes");
-      const activeView = document.getElementById("active-notes-view");
-      const trashView = document.getElementById("trash-notes-view");
-      const searchInp = document.getElementById("search-input");
+      const tabAll = $("tab-all-notes");
+      const tabTrash = $("tab-trash-notes");
+      const allCount = $("all-notes-count");
+      const trashCount = $("trash-notes-count");
+      const activeView = $("active-notes-view");
+      const trashView = $("trash-notes-view");
+      const searchInp = $("search-input");
+
+      const activeTabCls = "btn-interactive inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold bg-brand text-white shadow-sm";
+      const inactiveTabCls = "btn-interactive inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold bg-white dark:bg-[#171921] text-slate-600 dark:text-gray-300 border border-slate-200 dark:border-white/10";
+      const activeBadgeCls = "px-1.5 py-0.5 rounded-full bg-white/20 text-white text-[11px]";
+      const inactiveBadgeCls = "px-1.5 py-0.5 rounded-full bg-slate-200 dark:bg-white/10 text-slate-700 dark:text-gray-300 text-[11px]";
 
       if (sec === "trash") {
-        tabAll.className = "btn-interactive inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold bg-white dark:bg-[#171921] text-slate-600 dark:text-gray-300 border border-slate-200 dark:border-white/10";
-        tabTrash.className = "btn-interactive inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold bg-brand text-white shadow-sm";
+        tabAll.className = inactiveTabCls;
+        tabTrash.className = activeTabCls;
+        if (allCount) allCount.className = inactiveBadgeCls;
+        if (trashCount) trashCount.className = activeBadgeCls;
         activeView.classList.add("hidden");
         trashView.classList.remove("hidden");
         searchInp.placeholder = "Search notes in trash...";
       } else {
-        tabAll.className = "btn-interactive inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold bg-brand text-white shadow-sm";
-        tabTrash.className = "btn-interactive inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold bg-white dark:bg-[#171921] text-slate-600 dark:text-gray-300 border border-slate-200 dark:border-white/10";
+        tabAll.className = activeTabCls;
+        tabTrash.className = inactiveTabCls;
+        if (allCount) allCount.className = activeBadgeCls;
+        if (trashCount) trashCount.className = inactiveBadgeCls;
         trashView.classList.add("hidden");
         activeView.classList.remove("hidden");
         searchInp.placeholder = "Search notes...";
       }
 
-      const fab = document.getElementById("floating-add-btn");
+      const fab = $("floating-add-btn");
       if (fab) fab.classList.remove("hidden");
 
       renderAllNotes();
@@ -2783,7 +2833,7 @@
 
     window.handleSearchInput = function (val) {
       searchQuery = (val || "").trim().toLowerCase();
-      const clearBtn = document.getElementById("clear-search-btn");
+      const clearBtn = $("clear-search-btn");
       if (clearBtn) {
         if (searchQuery.length > 0) clearBtn.classList.remove("hidden");
         else clearBtn.classList.add("hidden");
@@ -2792,17 +2842,21 @@
     };
 
     window.clearSearch = function () {
-      const inp = document.getElementById("search-input");
+      const inp = $("search-input");
       if (inp) inp.value = "";
       window.handleSearchInput("");
     };
 
     function renderAllNotes() {
-      const activeNotes = notesList.filter((n) => !n.isTrashed);
-      const trashedNotes = notesList.filter((n) => n.isTrashed);
+      const activeNotes = notesList
+        .filter((n) => !n.isTrashed)
+        .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+      const trashedNotes = notesList
+        .filter((n) => n.isTrashed)
+        .sort((a, b) => (b.trashedAt || b.updatedAt || 0) - (a.trashedAt || a.updatedAt || 0));
 
-      document.getElementById("all-notes-count").textContent = activeNotes.length;
-      document.getElementById("trash-notes-count").textContent = trashedNotes.length;
+      $("all-notes-count").textContent = activeNotes.length;
+      $("trash-notes-count").textContent = trashedNotes.length;
 
       const filteredActive = activeNotes.filter((n) => noteSearchText(n).includes(searchQuery));
       const filteredTrash = trashedNotes.filter((n) => noteSearchText(n).includes(searchQuery));
@@ -2810,15 +2864,15 @@
       const pinnedNotes = filteredActive.filter((n) => n.isPinned);
       const otherNotes = filteredActive.filter((n) => !n.isPinned);
 
-      const pinnedSection = document.getElementById("pinned-section");
-      const pinnedGrid = document.getElementById("pinned-notes-grid");
-      const otherSection = document.getElementById("other-section");
-      const otherGrid = document.getElementById("other-notes-grid");
-      const emptyState = document.getElementById("empty-notes-state");
+      const pinnedSection = $("pinned-section");
+      const pinnedGrid = $("pinned-notes-grid");
+      const otherSection = $("other-section");
+      const otherGrid = $("other-notes-grid");
+      const emptyState = $("empty-notes-state");
 
       if (pinnedNotes.length > 0) {
         pinnedSection.classList.remove("hidden");
-        document.getElementById("pinned-count-label").textContent = `${pinnedNotes.length} ${pinnedNotes.length === 1 ? "note" : "notes"}`;
+        $("pinned-count-label").textContent = `${pinnedNotes.length} ${pinnedNotes.length === 1 ? "note" : "notes"}`;
         pinnedGrid.innerHTML = pinnedNotes.map((n) => buildNoteCardHTML(n)).join("");
       } else {
         pinnedSection.classList.add("hidden");
@@ -2827,21 +2881,21 @@
 
       if (otherNotes.length > 0) {
         otherSection.classList.remove("hidden");
-        document.getElementById("other-count-label").textContent = `${otherNotes.length} ${otherNotes.length === 1 ? "note" : "notes"}`;
+        $("other-count-label").textContent = `${otherNotes.length} ${otherNotes.length === 1 ? "note" : "notes"}`;
         otherGrid.innerHTML = otherNotes.map((n) => buildNoteCardHTML(n)).join("");
       } else {
         otherSection.classList.toggle("hidden", pinnedNotes.length === 0);
-        document.getElementById("other-count-label").textContent = "0 notes";
+        $("other-count-label").textContent = "0 notes";
         otherGrid.innerHTML = "";
       }
 
       if (filteredActive.length === 0) {
-        const emptyTitle = document.getElementById("empty-notes-title");
-        const emptyHint = document.getElementById("empty-notes-hint");
+        const emptyTitle = $("empty-notes-title");
+        const emptyHint = $("empty-notes-hint");
         if (emptyTitle && emptyHint) {
           if (searchQuery) {
             emptyTitle.textContent = "No matching notes";
-            emptyHint.textContent = "Search me koi note match nahi hua. Doosra word try karo.";
+            emptyHint.textContent = "No notes matched your search. Try a different keyword.";
           } else {
             emptyTitle.textContent = "No notes found";
             emptyHint.textContent = "Tap the + button to create your first encrypted note or checklist.";
@@ -2853,9 +2907,11 @@
         emptyState.classList.add("hidden");
       }
 
-      const trashGrid = document.getElementById("trash-notes-grid");
-      const emptyTrash = document.getElementById("empty-trash-state");
-      const emptyTrashBtn = document.getElementById("empty-trash-btn");
+      const trashGrid = $("trash-notes-grid");
+      const emptyTrash = $("empty-trash-state");
+      const emptyTrashBtn = $("empty-trash-btn");
+      const emptyTrashTitle = $("empty-trash-title");
+      const emptyTrashHint = $("empty-trash-hint");
 
       if (emptyTrashBtn) {
         emptyTrashBtn.disabled = trashedNotes.length === 0;
@@ -2866,11 +2922,19 @@
         emptyTrash.classList.add("hidden");
       } else {
         trashGrid.innerHTML = "";
+        if (emptyTrashTitle && emptyTrashHint) {
+          if (searchQuery && trashedNotes.length > 0) {
+            emptyTrashTitle.textContent = "No matching notes in Trash";
+            emptyTrashHint.textContent = "No trashed notes matched your search. Try a different keyword.";
+          } else {
+            emptyTrashTitle.textContent = "Trash is empty";
+            emptyTrashHint.textContent = "Deleted notes will appear here before permanent removal.";
+          }
+        }
         emptyTrash.classList.remove("hidden");
       }
     }
 
-    // Both Text Note and Checklist Cards use .note-card-uniform (exact 262px height)
     function buildNoteCardHTML(note) {
       const safeNoteId = sanitizeId(note.id);
       const isChecklist = note.type === "checklist";
@@ -2916,7 +2980,6 @@
         const completed = items.filter((i) => i.checked).length;
         const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
 
-        // Show up to 3 items (or 2 items + "+ X more items..." if > 3) so card height is 100% identical to Text Notes
         const maxVisible = total > 3 ? 2 : 3;
         const visibleItems = items.slice(0, maxVisible);
         const remainingCount = total - visibleItems.length;
@@ -2953,7 +3016,7 @@
             <div class="min-h-0 flex-1 overflow-hidden">
               <div class="flex items-center justify-between gap-2 mb-1.5">
                 <div class="flex items-center gap-2 min-w-0">
-                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:bg-brand/20 dark:text-indigo-300 whitespace-nowrap">
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold bg-indigo-500/15 text-brand dark:bg-brand/20 dark:text-indigo-300 whitespace-nowrap">
                     <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
                     <span>${completed}/${total} Completed</span>
                   </span>
@@ -3013,7 +3076,11 @@
               .map(
                 (it) => `
               <div class="flex items-center gap-2 text-xs ${it.checked ? "line-through text-slate-400 dark:text-gray-500" : "text-slate-700 dark:text-gray-300"}">
-                <span class="w-4 h-4 rounded bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-[10px]">${it.checked ? "✓" : ""}</span>
+                <span class="w-4 h-4 rounded shrink-0 flex items-center justify-center text-[10px] ${
+                  it.checked
+                    ? "bg-brand/20 text-brand dark:text-indigo-300"
+                    : "bg-slate-200 dark:bg-white/10 border border-slate-300 dark:border-white/15"
+                }">${it.checked ? "✓" : ""}</span>
                 <span class="truncate">${escapeHtml(it.text)}</span>
               </div>
             `
@@ -3051,19 +3118,44 @@
     // ============================================================================
     // 15. NOTE & CHECKLIST INTERACTIVE ACTIONS
     // ============================================================================
+    async function copyPlainTextToClipboard(text) {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch (_) {}
+      }
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.cssText = "position:fixed;top:-9999px;left:-9999px;opacity:0";
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand("copy");
+        ta.remove();
+        return ok;
+      } catch (_) {
+        return false;
+      }
+    }
+
     window.copyNoteCardContent = async function (noteId) {
       const note = notesList.find((n) => n.id === noteId);
       if (!note || note.type === "checklist") return;
-      try {
-        await navigator.clipboard.writeText(htmlToPlainText(note.content || ""));
-        const labelEl = document.getElementById(`copy-label-${noteId}`);
+      const ok = await copyPlainTextToClipboard(htmlToPlainText(note.content || ""));
+      if (ok) {
+        const labelEl = $(`copy-label-${noteId}`);
         if (labelEl) {
           labelEl.textContent = "Copied!";
           setTimeout(() => {
-            if (labelEl) labelEl.textContent = "Copy Content";
+            const currentLabel = $(`copy-label-${noteId}`);
+            if (currentLabel) currentLabel.textContent = "Copy Content";
           }, 1600);
         }
-      } catch (_) {}
+      } else {
+        showToast("Could not copy to clipboard. Please copy manually.", "warn");
+      }
     };
 
     window.toggleCardChecklistItem = async function (noteId, itemId) {
@@ -3104,7 +3196,7 @@
       note.trashedAt = null;
       note.updatedAt = Date.now();
       renderAllNotes();
-      const fab = document.getElementById("floating-add-btn");
+      const fab = $("floating-add-btn");
       if (fab) fab.classList.remove("hidden");
       await persistVaultChanges();
     };
@@ -3112,10 +3204,10 @@
     window.openDeleteForeverModal = function (noteId) {
       pendingDeleteId = noteId;
       isEmptyingTrash = false;
-      document.getElementById("delete-modal-title").textContent = "Delete Forever?";
-      document.getElementById("delete-modal-desc").textContent =
+      $("delete-modal-title").textContent = "Delete Forever?";
+      $("delete-modal-desc").textContent =
         "This encrypted note will be permanently destroyed. This action cannot be reversed.";
-      document.getElementById("delete-confirm-modal").classList.remove("hidden");
+      $("delete-confirm-modal").classList.remove("hidden");
       pushModalState();
     };
 
@@ -3124,17 +3216,17 @@
       if (trashedCount === 0) return;
       isEmptyingTrash = true;
       pendingDeleteId = null;
-      document.getElementById("delete-modal-title").textContent = "Empty Entire Trash?";
-      document.getElementById("delete-modal-desc").textContent =
+      $("delete-modal-title").textContent = "Empty Entire Trash?";
+      $("delete-modal-desc").textContent =
         `All ${trashedCount} trashed notes will be permanently destroyed. This action cannot be reversed.`;
-      document.getElementById("delete-confirm-modal").classList.remove("hidden");
+      $("delete-confirm-modal").classList.remove("hidden");
       pushModalState();
     };
 
     window.closeDeleteConfirmModal = function () {
       pendingDeleteId = null;
       isEmptyingTrash = false;
-      document.getElementById("delete-confirm-modal").classList.add("hidden");
+      $("delete-confirm-modal").classList.add("hidden");
       releaseModalState();
     };
 
@@ -3162,9 +3254,6 @@
     // ============================================================================
     // 16. NOTE / CHECKLIST MODAL EDITOR (autosave, drag and drop, back button)
     // ============================================================================
-    // ----- Android back button / Escape key / focus trap for all modals -----
-    // history.back() is asynchronous. If another modal opens before it finished, the new history entry
-    // is added only after the pending back step is done (otherwise the two would cancel each other out).
     function pushModalState() {
       if (modalHistoryPushed) return;
       if (ignoreNextPop) {
@@ -3187,7 +3276,7 @@
 
     function releaseModalState() {
       if (pushAfterPop) {
-        pushAfterPop = false;   // the history entry for this modal was never added, nothing to undo
+        pushAfterPop = false;
         return;
       }
       if (!modalHistoryPushed) return;
@@ -3200,7 +3289,6 @@
         ignoreNextPop = false;
         return;
       }
-      // Safety net: if the browser never reports the back step, stop waiting for it.
       setTimeout(() => {
         if (ignoreNextPop && token === backToken) finishPendingBack();
       }, 400);
@@ -3215,6 +3303,8 @@
     }
 
     function closeTopModal() {
+      const rekey = $("rekey-modal");
+      if (rekey && !rekey.classList.contains("hidden")) return;
       const del = $("delete-confirm-modal");
       const settings = $("settings-modal");
       if (del && !del.classList.contains("hidden")) window.closeDeleteConfirmModal();
@@ -3225,6 +3315,12 @@
     window.addEventListener("popstate", () => {
       if (ignoreNextPop) {
         finishPendingBack();
+        return;
+      }
+      const rekey = $("rekey-modal");
+      if (rekey && !rekey.classList.contains("hidden")) {
+        modalHistoryPushed = false;
+        pushModalState();
         return;
       }
       if (modalHistoryPushed) {
@@ -3264,8 +3360,7 @@
       }
     });
 
-    // ----- Editor paste handling (only safe rich text or plain text is inserted) -----
-    const editorElGlobal = document.getElementById("modal-note-editor");
+    const editorElGlobal = $("modal-note-editor");
     if (editorElGlobal) {
       editorElGlobal.addEventListener("paste", (e) => {
         e.preventDefault();
@@ -3288,10 +3383,8 @@
       });
     }
 
-    // Text notes are always stored as clean HTML. Tag-less text is wrapped in <div> so special
-    // characters (&, <, >) are escaped exactly once and never double-escaped.
     function getEditorRichContent() {
-      const ed = document.getElementById("modal-note-editor");
+      const ed = $("modal-note-editor");
       if (!ed) return "";
       const text = (ed.innerText || "").replace(/\u00a0/g, " ");
       if (text.trim() === "") return "";
@@ -3303,25 +3396,31 @@
     }
 
     function getEditorPlainText() {
-      const ed = document.getElementById("modal-note-editor");
+      const ed = $("modal-note-editor");
       if (!ed) return "";
       return (ed.innerText || "").replace(/\u00a0/g, " ").trim();
     }
 
     function readModalDraft() {
-      const titleEl = document.getElementById("modal-note-title");
+      const titleEl = $("modal-note-title");
       const title = ((titleEl && titleEl.value) || "").trim();
       const plain = modalNoteType === "text" ? getEditorPlainText() : "";
-      const hasItems = modalNoteType === "checklist" && modalChecklistItems.length > 0;
-      return { title, plain, hasItems, hasContent: Boolean(title || plain || hasItems) };
+      const pendingItem = modalNoteType === "checklist" ? (($("modal-new-item-input")?.value) || "").trim() : "";
+      const hasItems = modalNoteType === "checklist" && (modalChecklistItems.length > 0 || pendingItem.length > 0);
+      return { title, plain, pendingItem, hasItems, hasContent: Boolean(title || plain || hasItems) };
     }
 
     function fallbackTitleFor(draft) {
       if (modalNoteType === "text" && draft.plain) {
         return draft.plain.split("\n")[0].trim().slice(0, 40) || "Untitled Note";
       }
-      if (modalNoteType === "checklist" && modalChecklistItems.length > 0) {
-        return (modalChecklistItems[0].text || "").trim().slice(0, 40) || "Untitled Checklist";
+      if (modalNoteType === "checklist") {
+        if (modalChecklistItems.length > 0) {
+          return (modalChecklistItems[0].text || "").trim().slice(0, 40) || "Untitled Checklist";
+        }
+        if (draft.pendingItem) {
+          return draft.pendingItem.slice(0, 40) || "Untitled Checklist";
+        }
       }
       return "Untitled Note";
     }
@@ -3336,6 +3435,21 @@
       };
     }
 
+    function hasExistingNoteChanged() {
+      if (!modalOriginalNoteSnapshot) return false;
+      const draft = readModalDraft();
+      if (draft.pendingItem) return true;
+      const currentFields = collectModalFields(draft.title);
+      const origFields = {
+        title: String(modalOriginalNoteSnapshot.title || "").trim(),
+        type: modalOriginalNoteSnapshot.type === "checklist" ? "checklist" : "text",
+        content: modalOriginalNoteSnapshot.type === "text" ? sanitizeRichNoteHtml(modalOriginalNoteSnapshot.content || "") : "",
+        items: modalOriginalNoteSnapshot.type === "checklist" ? (modalOriginalNoteSnapshot.items || []).map((it) => ({ ...it })) : [],
+        isPinned: !!modalOriginalNoteSnapshot.isPinned
+      };
+      return JSON.stringify(currentFields) !== JSON.stringify(origFields);
+    }
+
     function createNoteFromModal(title, now) {
       return {
         id: "note_" + now + "_" + Math.random().toString(36).slice(2, 7),
@@ -3347,7 +3461,7 @@
     }
 
     function showModalErrorBanner(message) {
-      const errEl = document.getElementById("note-modal-error");
+      const errEl = $("note-modal-error");
       if (!errEl) return;
       errEl.textContent = message;
       errEl.classList.remove("hidden");
@@ -3358,10 +3472,10 @@
     }
 
     window.openNoteModal = function (noteId = null) {
-      const errEl = document.getElementById("note-modal-error");
+      const errEl = $("note-modal-error");
       if (errEl) errEl.classList.add("hidden");
-      const editorEl = document.getElementById("modal-note-editor");
-      const newItemInput = document.getElementById("modal-new-item-input");
+      const editorEl = $("modal-note-editor");
+      const newItemInput = $("modal-new-item-input");
       if (newItemInput) newItemInput.value = "";
       modalCreatedInSession = false;
 
@@ -3373,7 +3487,7 @@
         modalNoteType = existing.type === "checklist" ? "checklist" : "text";
         modalIsPinned = !!existing.isPinned;
         modalLastUpdatedTs = existing.updatedAt || Date.now();
-        document.getElementById("modal-note-title").value = existing.title || "";
+        $("modal-note-title").value = existing.title || "";
         if (editorEl) editorEl.innerHTML = sanitizeRichNoteHtml(existing.content || "");
         modalChecklistItems = Array.isArray(existing.items)
           ? existing.items.map((it) => ({ ...it }))
@@ -3384,21 +3498,27 @@
         modalNoteType = "text";
         modalIsPinned = false;
         modalLastUpdatedTs = Date.now();
-        document.getElementById("modal-note-title").value = "";
+        $("modal-note-title").value = "";
         if (editorEl) editorEl.innerHTML = "";
         modalChecklistItems = [];
       }
 
-      updateStatusIndicator(navigator.onLine ? "Saved" : "Offline");
+      // Preserve current sync/offline state instead of overwriting active Syncing/Sync Error states
+      const modalInitStatus =
+        lastStatusText === "Syncing" || lastStatusText === "Sync Error" || lastStatusText === "Offline"
+          ? lastStatusText
+          : (navigator.onLine ? "Saved" : "Offline");
+      updateStatusIndicator(modalInitStatus);
+
       window.setModalNoteType(modalNoteType, true);
       updateModalPinUI();
       renderModalChecklistItems();
       window.updateFormattingActiveStates();
-      document.getElementById("note-modal").classList.remove("hidden");
+      $("note-modal").classList.remove("hidden");
       pushModalState();
       if (!noteId) {
         setTimeout(() => {
-          const t = document.getElementById("modal-note-title");
+          const t = $("modal-note-title");
           if (t && isNoteModalOpen()) t.focus();
         }, 60);
       }
@@ -3409,24 +3529,21 @@
       if (modalErrorTimer) clearTimeout(modalErrorTimer);
       modalAutosaveTimer = null;
       modalErrorTimer = null;
-      document.getElementById("note-modal").classList.add("hidden");
+      $("note-modal").classList.add("hidden");
       editingNoteId = null;
       modalCreatedInSession = false;
       releaseModalState();
-      const fab = document.getElementById("floating-add-btn");
+      const fab = $("floating-add-btn");
       if (fab) fab.classList.remove("hidden");
     }
 
-    // Bottom "Cancel" button: discards changes of this editing session.
     window.cancelNoteModal = async function () {
       if (modalAutosaveTimer) clearTimeout(modalAutosaveTimer);
       modalAutosaveTimer = null;
       const draft = readModalDraft();
-      const discardQuestion = "Is note ko discard karna hai? Likha hua text delete ho jayega.";
 
       if (editingNoteId && modalCreatedInSession) {
-        // This note was auto-created while typing: Cancel removes it again.
-        if (draft.hasContent && !window.confirm(discardQuestion)) return;
+        if (draft.hasContent && !window.confirm("Discard this new note? Everything you wrote will be lost.")) return;
         const removedId = editingNoteId;
         deletedNoteTombstones = mergeTombstoneArrays([{ id: removedId, deletedAt: Date.now() }], deletedNoteTombstones);
         notesList = notesList.filter((n) => n.id !== removedId);
@@ -3437,34 +3554,35 @@
       }
 
       if (!editingNoteId) {
-        if (draft.hasContent && !window.confirm(discardQuestion)) return;
+        if (draft.hasContent && !window.confirm("Discard this new note? Everything you wrote will be lost.")) return;
         hideNoteModalDOM();
         return;
       }
 
       if (modalOriginalNoteSnapshot) {
+        const changedInModal = hasExistingNoteChanged();
         const idx = notesList.findIndex((n) => n.id === editingNoteId);
-        if (idx !== -1) {
-          const snapshot = JSON.parse(JSON.stringify(modalOriginalNoteSnapshot));
-          if (JSON.stringify(notesList[idx]) !== JSON.stringify(snapshot)) {
-            // Reverting is a real edit, so it gets a fresh timestamp and wins over the autosaved version everywhere.
-            notesList[idx] = { ...snapshot, updatedAt: Date.now() };
-            hideNoteModalDOM();
-            renderAllNotes();
-            await persistVaultChanges();
-            return;
-          }
+        const changedInList = idx !== -1 && JSON.stringify(notesList[idx]) !== JSON.stringify(modalOriginalNoteSnapshot);
+
+        if ((changedInModal || changedInList) && !window.confirm("Discard unsaved changes to this note?")) {
+          return;
+        }
+        if (idx !== -1 && changedInList) {
+          notesList[idx] = JSON.parse(JSON.stringify(modalOriginalNoteSnapshot));
+          hideNoteModalDOM();
+          renderAllNotes();
+          await persistVaultChanges();
+          return;
         }
       }
       hideNoteModalDOM();
     };
 
-    // Top-right cross (X): saves automatically if anything was written.
     window.handleModalCrossClose = async function () {
       if (modalAutosaveTimer) clearTimeout(modalAutosaveTimer);
       modalAutosaveTimer = null;
 
-      const pendingItemInput = document.getElementById("modal-new-item-input");
+      const pendingItemInput = $("modal-new-item-input");
       if (modalNoteType === "checklist" && pendingItemInput && pendingItemInput.value.trim()) {
         window.addChecklistItemFromInput();
       }
@@ -3480,8 +3598,14 @@
     window.closeNoteModal = window.handleModalCrossClose;
 
     window.handleModalEditorChange = function () {
-      const editorEl = document.getElementById("modal-note-editor");
-      if (editorEl && (editorEl.innerText || "").trim() === "" && editorEl.innerHTML !== "") {
+      const editorEl = $("modal-note-editor");
+      // Preserve empty formatting containers (UL/OL/LI/H1-H3) so users can start lists/headings on blank notes
+      if (
+        editorEl &&
+        (editorEl.innerText || "").trim() === "" &&
+        editorEl.innerHTML !== "" &&
+        !editorEl.querySelector("ul, ol, li, h1, h2, h3")
+      ) {
         editorEl.innerHTML = "";
       }
       modalLastUpdatedTs = Date.now();
@@ -3497,7 +3621,7 @@
       editingNoteId = recreated.id;
       modalCreatedInSession = true;
       modalOriginalNoteSnapshot = null;
-      showToast("Ye note doosre device par delete ho chuka tha, isliye tumhare changes se naya note bana diya.", "warn", 7000);
+      showToast("This note was deleted on another device, so your changes were saved as a new note.", "warn", 7000);
     }
 
     async function autosaveModalNote() {
@@ -3507,7 +3631,6 @@
       const idleStatus = () => updateStatusIndicator(navigator.onLine ? "Saved" : "Offline");
 
       if (!editingNoteId) {
-        // Brand-new note: it is created in the vault as soon as something is written, so nothing is lost if the tab closes.
         if (!draft.hasContent) {
           idleStatus();
           return;
@@ -3523,15 +3646,17 @@
         return;
       }
 
-      if (!draft.title) {
+      // If this note was just created in the current session and title input is still blank, keep autosaving with fallback title
+      const effectiveTitle = draft.title || (modalCreatedInSession ? fallbackTitleFor(draft) : "");
+      if (!effectiveTitle) {
         updateStatusIndicator("Title needed");
         return;
       }
       const idx = notesList.findIndex((n) => n.id === editingNoteId);
       if (idx === -1) {
-        recreateMissingNote(draft.title, Date.now());
+        recreateMissingNote(effectiveTitle, Date.now());
       } else {
-        notesList[idx] = { ...notesList[idx], ...collectModalFields(draft.title), updatedAt: modalLastUpdatedTs };
+        notesList[idx] = { ...notesList[idx], ...collectModalFields(effectiveTitle), updatedAt: modalLastUpdatedTs };
       }
       renderAllNotes();
       await persistVaultChanges();
@@ -3540,10 +3665,10 @@
     window.saveNoteFromModal = async function (isAutoSaveOnCross = false) {
       if (modalAutosaveTimer) clearTimeout(modalAutosaveTimer);
       modalAutosaveTimer = null;
-      const errEl = document.getElementById("note-modal-error");
+      const errEl = $("note-modal-error");
       if (errEl) errEl.classList.add("hidden");
 
-      const pendingItemInput = document.getElementById("modal-new-item-input");
+      const pendingItemInput = $("modal-new-item-input");
       if (modalNoteType === "checklist" && pendingItemInput && pendingItemInput.value.trim()) {
         window.addChecklistItemFromInput();
       }
@@ -3553,7 +3678,7 @@
       if (!title) {
         if (isAutoSaveOnCross) {
           if (draft.plain || draft.hasItems) {
-            title = fallbackTitleFor(draft);   // never lose written content because of an accidental close
+            title = fallbackTitleFor(draft);
           } else {
             hideNoteModalDOM();
             return;
@@ -3565,6 +3690,7 @@
       }
 
       const now = Date.now();
+      const isNewNoteSave = !editingNoteId || modalCreatedInSession;
       if (editingNoteId) {
         const idx = notesList.findIndex((n) => n.id === editingNoteId);
         if (idx !== -1) {
@@ -3578,12 +3704,16 @@
 
       modalOriginalNoteSnapshot = null;
       hideNoteModalDOM();
-      renderAllNotes();
+      if (isNewNoteSave && currentSection === "trash") {
+        window.switchSection("notes");
+      } else {
+        renderAllNotes();
+      }
       await persistVaultChanges();
     };
 
     window.handleChecklistDraftInput = function () {
-      const errEl = document.getElementById("note-modal-error");
+      const errEl = $("note-modal-error");
       if (errEl && !errEl.classList.contains("hidden")) errEl.classList.add("hidden");
     };
 
@@ -3591,7 +3721,7 @@
       const sel = window.getSelection();
       if (!sel || sel.rangeCount === 0) return false;
       let node = sel.anchorNode;
-      const editor = document.getElementById("modal-note-editor");
+      const editor = $("modal-note-editor");
       while (node && node !== editor) {
         if (node.nodeType === Node.ELEMENT_NODE && /^H[1-3]$/i.test(node.tagName)) {
           return true;
@@ -3601,10 +3731,26 @@
       return false;
     }
 
+    function ensureCaretInEditor(editor) {
+      const sel = window.getSelection();
+      if (!sel || sel.rangeCount === 0 || !editor.contains(sel.anchorNode)) {
+        editor.focus();
+        const range = document.createRange();
+        range.selectNodeContents(editor);
+        range.collapse(false);
+        if (sel) {
+          sel.removeAllRanges();
+          sel.addRange(range);
+        }
+      } else {
+        editor.focus();
+      }
+    }
+
     window.applyRichFormatting = function (type) {
-      const editor = document.getElementById("modal-note-editor");
+      const editor = $("modal-note-editor");
       if (!editor || modalNoteType !== "text") return;
-      editor.focus();
+      ensureCaretInEditor(editor);
 
       if (type === "bold") {
         document.execCommand("bold", false, null);
@@ -3626,7 +3772,7 @@
 
     window.updateFormattingActiveStates = function () {
       const setBtnActive = (id, isActive) => {
-        const btn = document.getElementById(id);
+        const btn = $(id);
         if (!btn) return;
         if (isActive) {
           btn.classList.add("bg-brand", "text-white");
@@ -3645,10 +3791,9 @@
       } catch (_) {}
     };
 
-    // Feature 5: Switch Lock between Text Note and Checklist unless current mode & title are completely empty
     window.setModalNoteType = function (type, isInitialOpen = false) {
       if (!isInitialOpen && type !== modalNoteType) {
-        const currentTitle = (document.getElementById("modal-note-title")?.value || "").trim();
+        const currentTitle = ($("modal-note-title")?.value || "").trim();
         if (modalNoteType === "text") {
           const currentText = getEditorPlainText();
           if (currentTitle.length > 0 || currentText.length > 0) {
@@ -3656,7 +3801,7 @@
             return;
           }
         } else if (modalNoteType === "checklist") {
-          const draftItem = (document.getElementById("modal-new-item-input")?.value || "").trim();
+          const draftItem = ($("modal-new-item-input")?.value || "").trim();
           if (currentTitle.length > 0 || modalChecklistItems.length > 0 || draftItem.length > 0) {
             showModalErrorBanner("Cannot switch to Text Note while Title or Checklist has items. Clear Title and all Checklist items first.");
             return;
@@ -3665,14 +3810,14 @@
       }
 
       modalNoteType = type;
-      const errEl = document.getElementById("note-modal-error");
+      const errEl = $("note-modal-error");
       if (errEl) errEl.classList.add("hidden");
 
-      const textBtn = document.getElementById("modal-type-text-btn");
-      const checkBtn = document.getElementById("modal-type-checklist-btn");
-      const textSec = document.getElementById("modal-text-section");
-      const checkSec = document.getElementById("modal-checklist-section");
-      const fmtBox = document.getElementById("editor-format-box");
+      const textBtn = $("modal-type-text-btn");
+      const checkBtn = $("modal-type-checklist-btn");
+      const textSec = $("modal-text-section");
+      const checkSec = $("modal-checklist-section");
+      const fmtBox = $("editor-format-box");
 
       if (type === "checklist") {
         checkBtn.className = "btn-interactive flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap bg-brand text-white";
@@ -3696,7 +3841,7 @@
     };
 
     function updateModalPinUI() {
-      const btn = document.getElementById("modal-pin-btn");
+      const btn = $("modal-pin-btn");
       if (modalIsPinned) {
         btn.className = "btn-interactive w-9 h-9 rounded-full bg-brand text-white flex items-center justify-center shrink-0";
       } else {
@@ -3705,8 +3850,8 @@
     }
 
     function renderModalChecklistItems() {
-      const container = document.getElementById("modal-checklist-items");
-      const progBadge = document.getElementById("modal-checklist-progress");
+      const container = $("modal-checklist-items");
+      const progBadge = $("modal-checklist-progress");
       const total = modalChecklistItems.length;
       const done = modalChecklistItems.filter((i) => i.checked).length;
       const pct = total > 0 ? Math.round((done / total) * 100) : 0;
@@ -3728,7 +3873,6 @@
             ondrop="window.handleChecklistDrop(event, ${idx})"
             class="checklist-item-row flex items-center gap-3 px-3.5 py-3 rounded-xl bg-white dark:bg-[#181B24] border border-slate-200/80 dark:border-white/5 transition-all"
           >
-            <!-- Dot Drag Handle (⋮⋮) with Desktop Drag + Mobile Touch Support -->
             <div
               draggable="true"
               ondragstart="window.handleChecklistDragStart(event, ${idx})"
@@ -3739,7 +3883,7 @@
               class="touch-drag-handle flex items-center text-slate-400 dark:text-gray-500 hover:text-brand cursor-grab active:cursor-grabbing select-none px-1 py-0.5"
               title="Drag to reorder" aria-label="Drag to reorder"
             >
-              <svg class="w-4 h-4 sm:w-4 sm:h-4" fill="currentColor" viewBox="0 0 24 24">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                 <circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/>
                 <circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/>
                 <circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/>
@@ -3748,7 +3892,7 @@
 
             <button type="button" onclick="window.toggleModalChecklistItem(${idx})" aria-label="Toggle item done" class="w-5 h-5 rounded-md flex items-center justify-center shrink-0 transition-colors ${
               item.checked
-                ? "bg-emerald-500 text-slate-950"
+                ? "bg-brand text-white"
                 : "bg-slate-100 dark:bg-[#101218] border border-slate-300 dark:border-white/15"
             }">
               ${
@@ -3771,7 +3915,12 @@
         .join("");
     }
 
-    // Desktop drag and drop: only the dotted handle is draggable, so text inside the inputs stays selectable.
+    function clearDragOverClasses() {
+      document.querySelectorAll(".checklist-item-row").forEach((r) => {
+        r.classList.remove("drag-over-item", "drag-over-item-bottom");
+      });
+    }
+
     window.handleChecklistDragStart = function (e, idx) {
       draggedChecklistIndex = idx;
       const row = e.currentTarget.closest(".checklist-item-row");
@@ -3786,16 +3935,19 @@
     window.handleChecklistDragOver = function (e, idx) {
       e.preventDefault();
       e.dataTransfer.dropEffect = "move";
-      e.currentTarget.classList.add("drag-over-item");
+      if (draggedChecklistIndex === null || draggedChecklistIndex === idx) return;
+      e.currentTarget.classList.remove("drag-over-item", "drag-over-item-bottom");
+      if (draggedChecklistIndex < idx) e.currentTarget.classList.add("drag-over-item-bottom");
+      else e.currentTarget.classList.add("drag-over-item");
     };
 
     window.handleChecklistDragLeave = function (e) {
-      e.currentTarget.classList.remove("drag-over-item");
+      e.currentTarget.classList.remove("drag-over-item", "drag-over-item-bottom");
     };
 
     window.handleChecklistDrop = function (e, targetIdx) {
       e.preventDefault();
-      e.currentTarget.classList.remove("drag-over-item");
+      clearDragOverClasses();
       if (draggedChecklistIndex === null || draggedChecklistIndex === targetIdx) return;
       const movedItem = modalChecklistItems.splice(draggedChecklistIndex, 1)[0];
       modalChecklistItems.splice(targetIdx, 0, movedItem);
@@ -3804,15 +3956,13 @@
       window.handleModalEditorChange();
     };
 
-
     window.handleChecklistDragEnd = function () {
       document.querySelectorAll(".checklist-item-row").forEach((r) => {
-        r.classList.remove("dragging-item", "drag-over-item");
+        r.classList.remove("dragging-item", "drag-over-item", "drag-over-item-bottom");
       });
       draggedChecklistIndex = null;
     };
 
-    // Mobile touch drag and drop (with auto-scroll near the top and bottom edge of the list)
     let touchDragTargetIndex = null;
     window.handleChecklistTouchStart = function (e, idx) {
       draggedChecklistIndex = idx;
@@ -3827,7 +3977,7 @@
       if (!touch) return;
       e.preventDefault();
 
-      const list = document.getElementById("modal-checklist-items");
+      const list = $("modal-checklist-items");
       const scroller = list ? (list.closest(".overflow-y-auto") || list) : null;
       if (scroller) {
         const rect = scroller.getBoundingClientRect();
@@ -3837,19 +3987,21 @@
 
       const elUnderFinger = document.elementFromPoint(touch.clientX, touch.clientY);
       const row = elUnderFinger ? elUnderFinger.closest(".checklist-item-row") : null;
-      document.querySelectorAll(".checklist-item-row").forEach((r) => r.classList.remove("drag-over-item"));
+      clearDragOverClasses();
       if (row && row.hasAttribute("data-checklist-idx")) {
         const targetIdx = parseInt(row.getAttribute("data-checklist-idx"), 10);
         if (!Number.isNaN(targetIdx)) {
           touchDragTargetIndex = targetIdx;
-          if (targetIdx !== draggedChecklistIndex) row.classList.add("drag-over-item");
+          if (targetIdx !== draggedChecklistIndex) {
+            row.classList.add(draggedChecklistIndex < targetIdx ? "drag-over-item-bottom" : "drag-over-item");
+          }
         }
       }
     };
 
     window.handleChecklistTouchEnd = function () {
       document.querySelectorAll(".checklist-item-row").forEach((r) => {
-        r.classList.remove("dragging-item", "drag-over-item");
+        r.classList.remove("dragging-item", "drag-over-item", "drag-over-item-bottom");
       });
       if (
         draggedChecklistIndex !== null &&
@@ -3866,7 +4018,7 @@
     };
 
     window.addChecklistItemFromInput = function () {
-      const inp = document.getElementById("modal-new-item-input");
+      const inp = $("modal-new-item-input");
       const text = (inp.value || "").trim();
       if (!text) return;
       modalChecklistItems.push({
@@ -3902,31 +4054,41 @@
     // 17. SETTINGS: CHANGE PIN, CHANGE PASSWORD (TRUE KEY ROTATION), BACKUP, IMPORT
     // ============================================================================
     window.openSettingsModal = function () {
-      document.getElementById("settings-feedback").classList.add("hidden");
-      document.getElementById("import-confirm-panel").classList.add("hidden");
+      $("settings-feedback").classList.add("hidden");
+      $("import-confirm-panel").classList.add("hidden");
+      pendingImportData = null;
       clearPinGroupInputs("chg-old");
       clearPinGroupInputs("chg-new");
       clearPinGroupInputs("chg-cfm");
-      const autoLockSelect = document.getElementById("autolock-select");
+      ["chg-pw-pin", "chg-pw-old", "chg-pw-new", "chg-pw-cfm", "import-mp-input"].forEach((id) => {
+        const el = $(id);
+        if (el) el.value = "";
+      });
+      const autoLockSelect = $("autolock-select");
       if (autoLockSelect) autoLockSelect.value = String(autoLockMinutes);
-      document.getElementById("settings-modal").classList.remove("hidden");
+      $("settings-modal").classList.remove("hidden");
       pushModalState();
     };
 
     window.closeSettingsModal = function () {
-      document.getElementById("settings-modal").classList.add("hidden");
+      $("settings-modal").classList.add("hidden");
+      pendingImportData = null;
       releaseModalState();
-      const fab = document.getElementById("floating-add-btn");
+      const fab = $("floating-add-btn");
       if (fab) fab.classList.remove("hidden");
     };
 
     window.toggleSettingsAccordion = function (panelId) {
-      const panel = document.getElementById(panelId);
-      if (panel) panel.classList.toggle("hidden");
+      const panel = $(panelId);
+      if (!panel) return;
+      const isHidden = panel.classList.toggle("hidden");
+      const chevron = $(`chevron-${panelId}`);
+      if (chevron) chevron.classList.toggle("open", !isHidden);
     };
 
     function showSettingsMessage(msg, isError = false) {
-      const box = document.getElementById("settings-feedback");
+      const box = $("settings-feedback");
+      if (!box) return;
       box.textContent = msg;
       box.className = `p-3 rounded-xl text-xs font-semibold ${
         isError
@@ -3934,6 +4096,7 @@
           : "bg-emerald-500/15 border border-emerald-500/30 text-emerald-400"
       }`;
       box.classList.remove("hidden");
+      box.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
     window.handleChangePin = async function () {
@@ -3965,15 +4128,19 @@
         clearPinGroupInputs("chg-cfm");
         showSettingsMessage("Device 4-digit PIN updated without altering your encrypted notes.");
       } catch (_) {
-        showSettingsMessage("Current 4-digit PIN is incorrect.", true);
+        clearPinGroupInputs("chg-old");
+        const res = await recordFailedPinAttempt(localPinWrap, { fromSettings: true });
+        if (!res.lockedOut) {
+          showSettingsMessage(`Current 4-digit PIN is incorrect (${res.attempts}/5 attempts).`, true);
+        }
       }
     };
 
     window.handleChangeMasterPassword = async function () {
-      const pin = (document.getElementById("chg-pw-pin").value || "").trim();
-      const oldMp = document.getElementById("chg-pw-old").value || "";
-      const newMp = document.getElementById("chg-pw-new").value || "";
-      const cfmMp = document.getElementById("chg-pw-cfm").value || "";
+      const pin = ($("chg-pw-pin").value || "").trim();
+      const oldMp = $("chg-pw-old").value || "";
+      const newMp = $("chg-pw-new").value || "";
+      const cfmMp = $("chg-pw-cfm").value || "";
 
       if (!/^\d{4}$/.test(pin)) {
         showSettingsMessage("Please enter your current 4-digit Device PIN.", true);
@@ -3993,31 +4160,34 @@
         return;
       }
       if (newMp === oldMp) {
-        showSettingsMessage("New Master Password purane se alag hona chahiye.", true);
+        showSettingsMessage("New Master Password must be different from the current one.", true);
         return;
       }
       if (!navigator.onLine) {
-        showSettingsMessage("Master Password badalne ke liye internet chahiye, taaki saare devices ek saath update hon.", true);
+        showSettingsMessage("An internet connection is required to change your Master Password so all devices stay in sync.", true);
         return;
       }
       if (isUnlocking || !activeDEK) return;
 
       isUnlocking = true;
       try {
-        // 1. Everything already written on this device must be in the cloud first.
         const synced = await flushCloudSync();
-        if (!synced) throw new Error("Pehle cloud sync poora hona chahiye. Thodi der baad dobara try karo.");
+        if (!synced) throw new Error("Cloud sync must complete first. Please try again shortly.");
 
-        // 2. Verify PIN (this device) and old Master Password (against the cloud copy, which is the source of truth).
         const localPinWrap = await idbGet("device_pin_wrap");
-        if (!localPinWrap) throw new Error("Vault state missing. Please relogin.");
+        if (!localPinWrap) throw new Error("Vault state missing. Please log in again.");
         try {
           await unwrapDEKWithSecret(localPinWrap, pin);
         } catch (_) {
-          throw new Error("Incorrect current 4-digit Device PIN.");
+          $("chg-pw-pin").value = "";
+          const res = await recordFailedPinAttempt(localPinWrap, { fromSettings: true });
+          if (!res.lockedOut) {
+            showSettingsMessage(`Incorrect current 4-digit Device PIN (${res.attempts}/5 attempts).`, true);
+          }
+          return;
         }
         const remoteEnv = await fetchRemoteVaultDocument();
-        if (!remoteEnv) throw new Error("Cloud vault nahi mila.");
+        if (!remoteEnv) throw new Error("Cloud vault not found.");
         let oldDEK;
         try {
           oldDEK = await unwrapDEKWithSecret(remoteEnv.mpWrap, oldMp);
@@ -4025,14 +4195,13 @@
           throw new Error("Incorrect current Master Password.");
         }
 
-        // 3. Brand-new encryption key + new wrappers (nothing is changed on this device yet).
         const rotatedDEK = await generateNewDEK();
         const newMpWrap = await wrapDEKWithSecret(rotatedDEK, newMp, PBKDF2_MP_ITERATIONS);
         const newPinWrap = await wrapDEKWithSecret(rotatedDEK, pin, PBKDF2_PIN_ITERATIONS);
 
         const session = sessionToken;
         await queueTask(async () => {
-          if (!activeDEK || session !== sessionToken) throw new Error("Vault lock ho gaya. Dobara unlock karke try karo.");
+          if (!activeDEK || session !== sessionToken) throw new Error("Vault was locked. Unlock and try again.");
           const startCounter = editCounter;
           const localNotes = JSON.parse(JSON.stringify(notesList));
           const localTombstones = JSON.parse(JSON.stringify(deletedNoteTombstones));
@@ -4041,12 +4210,11 @@
           let committedEnvelope = null;
           let committedPayload = null;
 
-          // 4. Cloud commit FIRST. If this fails, nothing on this device has changed.
           await runTransaction(db, async (transaction) => {
             committedEnvelope = null;
             committedPayload = null;
             const snap = await transaction.get(ref);
-            if (!snap.exists()) throw new Error("Cloud vault nahi mila.");
+            if (!snap.exists()) throw new Error("Cloud vault not found.");
             const remote = snap.data();
             const remotePayload = await decryptEnvelopeStrict(remote, oldDEK);
             const tombstones = mergeTombstoneArrays(localTombstones, remotePayload.tombstones);
@@ -4071,21 +4239,20 @@
             committedPayload = payload;
           });
 
-          // 5. Cloud is updated: now switch this device to the new key and new PIN wrapper.
           await idbSet("device_pin_wrap", { ...newPinWrap, failedAttempts: 0 });
           await idbSet("encrypted_vault_envelope", { ...committedEnvelope, hasPendingSync: false });
           activeDEK = await toNonExtractable(rotatedDEK);
           await adoptCommitted(committedEnvelope, committedPayload, startCounter);
         });
 
-        document.getElementById("chg-pw-pin").value = "";
-        document.getElementById("chg-pw-old").value = "";
-        document.getElementById("chg-pw-new").value = "";
-        document.getElementById("chg-pw-cfm").value = "";
-        showSettingsMessage("Master Password updated aur vault naye encryption key se re-encrypt ho gaya. Doosre devices par naya password ek baar daalna padega.");
+        $("chg-pw-pin").value = "";
+        $("chg-pw-old").value = "";
+        $("chg-pw-new").value = "";
+        $("chg-pw-cfm").value = "";
+        showSettingsMessage("Master Password updated and vault re-encrypted with a fresh key. Other devices will prompt for the new password once.");
       } catch (err) {
         if (err && err.code === "KEY_MISMATCH") {
-          showSettingsMessage("Doosre device par Master Password pehle hi badal chuka hai. Is device ko naye password se dobara unlock karna padega.", true);
+          showSettingsMessage("Your Master Password was already changed on another device. Unlock this device with the new password.", true);
           handleSyncError(err);
         } else {
           showSettingsMessage((err && err.message) || "Failed to update Master Password.", true);
@@ -4128,13 +4295,68 @@
       showSettingsMessage("Encrypted backup exported. No passwords, PINs, or plaintext notes were included.");
     };
 
+    function getNoteContentSignature(note) {
+      const type = note.type === "checklist" ? "checklist" : "text";
+      const title = String(note.title || "").replace(/\s*\(Imported Copy\)\s*$/i, "").trim();
+      const content = type === "text" ? sanitizeRichNoteHtml(note.content || "").trim() : "";
+      const items = type === "checklist"
+        ? (Array.isArray(note.items) ? note.items : []).map((it) => ({
+            text: String(it.text || "").trim(),
+            checked: Boolean(it.checked)
+          }))
+        : [];
+      return JSON.stringify({ type, title, content, items });
+    }
+
+    function normalizeBackupObject(parsed) {
+      if (!parsed || typeof parsed !== "object") return null;
+
+      if (
+        parsed.encryptedPayload &&
+        parsed.encryption &&
+        parsed.encryption.mpWrap &&
+        parsed.encryption.mpWrap.wrappedDEK &&
+        parsed.encryption.mpWrap.salt &&
+        parsed.encryption.mpWrap.iv &&
+        parsed.encryption.iv
+      ) {
+        return {
+          mpWrap: parsed.encryption.mpWrap,
+          iv: parsed.encryption.iv,
+          encryptedPayload: parsed.encryptedPayload,
+          exportedAt: parsed.exportedAt || "Unknown"
+        };
+      }
+
+      if (
+        parsed.ciphertext &&
+        parsed.iv &&
+        parsed.mpWrap &&
+        parsed.mpWrap.wrappedDEK &&
+        parsed.mpWrap.salt &&
+        parsed.mpWrap.iv
+      ) {
+        return {
+          mpWrap: parsed.mpWrap,
+          iv: parsed.iv,
+          encryptedPayload: parsed.ciphertext,
+          exportedAt: parsed.updatedAt ? new Date(parsed.updatedAt).toLocaleString() : "Unknown"
+        };
+      }
+
+      return null;
+    }
+
     window.triggerImportBackupFile = function () {
-      const inp = document.getElementById("import-backup-file-input");
+      const feedback = $("settings-feedback");
+      if (feedback) feedback.classList.add("hidden");
+      const inp = $("import-backup-file-input");
+      if (!inp) return;
       inp.value = "";
       inp.click();
     };
 
- window.handleImportFileSelected = async function (event) {
+    window.handleImportFileSelected = async function (event) {
       const inputEl = event.target;
       const file = inputEl && inputEl.files && inputEl.files[0];
       if (!file) return;
@@ -4147,26 +4369,23 @@
       try {
         const text = await file.text();
         const parsed = JSON.parse(text);
+        const normalized = normalizeBackupObject(parsed);
 
-        if (
-          !parsed ||
-          parsed.app !== "NotyPad" ||
-          parsed.backupFormatVersion !== "NOTYPAD_BACKUP_V1" ||
-          !parsed.encryptedPayload ||
-          !parsed.encryption ||
-          !parsed.encryption.mpWrap ||
-          !parsed.encryption.iv
-        ) {
-          showSettingsMessage("Invalid or unsupported backup format. Import rejected.", true);
+        if (!normalized) {
+          showSettingsMessage("Invalid or unsupported backup format. Please select a valid NotyPad .json backup file.", true);
           inputEl.value = "";
           return;
         }
 
-        pendingImportData = parsed;
-        document.getElementById("import-file-summary").textContent =
-          `File: ${file.name} • Exported: ${parsed.exportedAt || "Unknown"}. Existing notes will be safely merged without deleting any data.`;
-        document.getElementById("import-mp-input").value = "";
-        document.getElementById("import-confirm-panel").classList.remove("hidden");
+        pendingImportData = normalized;
+        $("import-file-summary").textContent =
+          `File: ${file.name} • Exported: ${normalized.exportedAt}. Existing notes will be safely merged without deleting any data.`;
+        const mpInput = $("import-mp-input");
+        mpInput.value = "";
+        const panel = $("import-confirm-panel");
+        panel.classList.remove("hidden");
+        panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        setTimeout(() => mpInput.focus(), 80);
         inputEl.value = "";
       } catch (_) {
         inputEl.value = "";
@@ -4176,89 +4395,190 @@
 
     window.cancelImportBackup = function () {
       pendingImportData = null;
-      document.getElementById("import-confirm-panel").classList.add("hidden");
+      const mpInput = $("import-mp-input");
+      if (mpInput) mpInput.value = "";
+      const panel = $("import-confirm-panel");
+      if (panel) panel.classList.add("hidden");
     };
 
     window.confirmAndExecuteImport = async function () {
-      if (!pendingImportData) return;
-      const mp = document.getElementById("import-mp-input").value || "";
+      if (!pendingImportData || isImportingBackup) return;
+      const mpInput = $("import-mp-input");
+      const btn = $("import-confirm-btn");
+      const mp = (mpInput && mpInput.value) || "";
       if (!mp) {
         showSettingsMessage("Please enter the Master Password for this backup file.", true);
         return;
       }
 
+      isImportingBackup = true;
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Decrypting...";
+      }
+
       try {
-        const backupDEK = await unwrapDEKWithSecret(pendingImportData.encryption.mpWrap, mp);
-        const rawDecryptedObj = await decryptVaultObject(
-          backupDEK,
-          pendingImportData.encryptedPayload,
-          pendingImportData.encryption.iv
-        );
-        const validatedBackup = validateDecryptedVault(rawDecryptedObj);
+        let backupDEK;
+        try {
+          backupDEK = await unwrapDEKWithSecret(pendingImportData.mpWrap, mp);
+        } catch (_) {
+          showSettingsMessage("Incorrect Master Password for this backup file.", true);
+          return;
+        }
+
+        let rawDecryptedObj;
+        try {
+          rawDecryptedObj = await decryptVaultObject(
+            backupDEK,
+            pendingImportData.encryptedPayload,
+            pendingImportData.iv
+          );
+        } catch (_) {
+          showSettingsMessage("Could not decrypt backup payload. The backup file may be corrupted.", true);
+          return;
+        }
+
+        const normalizedPayload = Array.isArray(rawDecryptedObj)
+          ? { notes: rawDecryptedObj, tombstones: [] }
+          : rawDecryptedObj;
+        const validatedBackup = validateDecryptedVault(normalizedPayload);
         const importedNotes = validatedBackup.notes;
 
-        const existingMap = new Map();
-        notesList.forEach((n) => existingMap.set(sanitizeId(n.id), n));
+        const existingById = new Map();
+        const existingBySig = new Map();
+        notesList.forEach((n) => {
+          const id = sanitizeId(n.id);
+          if (!id) return;
+          existingById.set(id, n);
+          const sig = getNoteContentSignature(n);
+          if (!existingBySig.has(sig) || !n.isTrashed) {
+            existingBySig.set(sig, n);
+          }
+        });
 
         const tombstonedIds = new Set(deletedNoteTombstones.map((t) => sanitizeId(t.id)));
         const now = Date.now();
+        let addedCount = 0;
+        let restoredCount = 0;
+        let skippedCount = 0;
+
+        const makeFreshId = () => "note_" + now + "_" + Math.random().toString(36).slice(2, 8);
 
         for (const impNote of importedNotes) {
           const cleanId = sanitizeId(impNote.id);
-          const fp = await fingerprintNote(impNote);
-          const restoredId = cleanId + "_restored_" + fp.slice(0, 12);
-
-          const existingOrig = existingMap.get(cleanId);
-          const existingRestored = existingMap.get(restoredId);
+          const sig = getNoteContentSignature(impNote);
+          const existingOrig = cleanId ? existingById.get(cleanId) : null;
+          const existingSame = existingBySig.get(sig);
 
           if (existingOrig) {
-            const sameContent =
-              existingOrig.title === impNote.title &&
-              existingOrig.content === impNote.content &&
-              JSON.stringify(existingOrig.items || []) === JSON.stringify(impNote.items || []);
-
-            if (sameContent) {
+            if (getNoteContentSignature(existingOrig) === sig) {
               if (existingOrig.isTrashed && !impNote.isTrashed) {
-                existingMap.set(cleanId, {
+                const restored = {
                   ...existingOrig,
                   isTrashed: false,
                   trashedAt: null,
                   updatedAt: now
-                });
+                };
+                existingById.set(cleanId, restored);
+                existingBySig.set(sig, restored);
+                restoredCount++;
+              } else {
+                skippedCount++;
               }
-            } else if (!existingRestored && !tombstonedIds.has(restoredId)) {
-              existingMap.set(restoredId, {
+            } else if (existingSame) {
+              if (existingSame.isTrashed && !impNote.isTrashed) {
+                const sameId = sanitizeId(existingSame.id);
+                const restored = {
+                  ...existingSame,
+                  isTrashed: false,
+                  trashedAt: null,
+                  updatedAt: now
+                };
+                existingById.set(sameId, restored);
+                existingBySig.set(sig, restored);
+                restoredCount++;
+              } else {
+                skippedCount++;
+              }
+            } else {
+              const copyId = makeFreshId();
+              const copyNote = {
                 ...impNote,
-                id: restoredId,
+                id: copyId,
                 title: `${impNote.title} (Imported Copy)`,
                 isTrashed: false,
                 trashedAt: null,
                 isPinned: false,
                 updatedAt: now
-              });
+              };
+              existingById.set(copyId, copyNote);
+              existingBySig.set(sig, copyNote);
+              addedCount++;
             }
-          } else if (!existingRestored) {
-            deletedNoteTombstones = deletedNoteTombstones.filter((t) => sanitizeId(t.id) !== restoredId);
-            existingMap.set(restoredId, {
+          } else if (existingSame) {
+            if (existingSame.isTrashed && !impNote.isTrashed) {
+              const sameId = sanitizeId(existingSame.id);
+              const restored = {
+                ...existingSame,
+                isTrashed: false,
+                trashedAt: null,
+                updatedAt: now
+              };
+              existingById.set(sameId, restored);
+              existingBySig.set(sig, restored);
+              restoredCount++;
+            } else {
+              skippedCount++;
+            }
+          } else {
+            // Assign a fresh ID if previously tombstoned so cloud sync never re-deletes restored notes
+            const finalId = cleanId && !tombstonedIds.has(cleanId) && !existingById.has(cleanId)
+              ? cleanId
+              : makeFreshId();
+            const restoredNote = {
               ...impNote,
-              id: restoredId,
+              id: finalId,
               isTrashed: Boolean(impNote.isTrashed),
               updatedAt: now
-            });
+            };
+            existingById.set(finalId, restoredNote);
+            existingBySig.set(sig, restoredNote);
+            addedCount++;
           }
         }
 
-        notesList = applyTombstones(Array.from(existingMap.values()), deletedNoteTombstones);
+        notesList = applyTombstones(Array.from(existingById.values()), deletedNoteTombstones);
         searchTextCache.clear();
         pendingImportData = null;
-        document.getElementById("import-confirm-panel").classList.add("hidden");
+        if (mpInput) mpInput.value = "";
+        $("import-confirm-panel").classList.add("hidden");
         renderAllNotes();
-        await persistVaultChanges();
-        showSettingsMessage(`Backup restored and merged safely (${importedNotes.length} items processed).`);
-      } catch (_) {
-        showSettingsMessage("Could not decrypt backup. Incorrect Master Password or corrupted ciphertext.", true);
+
+        if (addedCount > 0 || restoredCount > 0) {
+          const saved = await persistVaultChanges();
+          if (!saved) {
+            showSettingsMessage("Notes merged in memory, but local save failed. Please try again.", true);
+            return;
+          }
+          showSettingsMessage(
+            `Import successful: ${addedCount} added, ${restoredCount} restored from Trash, ${skippedCount} already existed.`
+          );
+        } else {
+          showSettingsMessage(
+            `Backup verified (${importedNotes.length} notes). All notes are already present in your vault.`
+          );
+        }
+      } catch (err) {
+        showSettingsMessage((err && err.message) || "Import failed unexpectedly.", true);
+      } finally {
+        isImportingBackup = false;
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "Decrypt & Merge Safely";
+        }
       }
     };
+
     // ============================================================================
     // 18. PIN INPUT BOXES, PASSWORD TOGGLE, SERVICE WORKER, BOOT
     // ============================================================================
@@ -4287,10 +4607,15 @@
       });
     });
 
-    window.togglePasswordVisibility = function (inputId) {
-      const inp = document.getElementById(inputId);
+    const EYE_OPEN_SVG = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>`;
+    const EYE_CLOSED_SVG = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path></svg>`;
+
+    window.togglePasswordVisibility = function (inputId, btnEl) {
+      const inp = $(inputId);
       if (!inp) return;
-      inp.type = inp.type === "password" ? "text" : "password";
+      const showing = inp.type === "password";
+      inp.type = showing ? "text" : "password";
+      if (btnEl) btnEl.innerHTML = showing ? EYE_OPEN_SVG : EYE_CLOSED_SVG;
     };
 
     document.querySelectorAll(".pin-box").forEach((box) => {
@@ -4309,7 +4634,7 @@
     }
 
     window.__ntpBooted = true;
-    const bootErrorOverlay = document.getElementById("boot-error");
+    const bootErrorOverlay = $("boot-error");
     if (bootErrorOverlay) bootErrorOverlay.remove();
   </script>
 </body>
