@@ -1,9 +1,9 @@
 /*
- * NotyPad Service Worker (v10)
+ * NotyPad Service Worker (v11)
  * Scope-safe cache management for GitHub Pages PWA.
  */
 const CACHE_PREFIX = "notypad-personal-encrypted-vault-";
-const CACHE_NAME = `${CACHE_PREFIX}v10`;
+const CACHE_NAME = `${CACHE_PREFIX}v11`;
 const LEGACY_NOTYPAD_CACHE_NAMES = new Set(["notypad-pwa-cache-v5"]);
 const NAVIGATION_TIMEOUT_MS = 4000;
 const TIMED_OUT = Symbol("timed-out");
