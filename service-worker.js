@@ -1,9 +1,9 @@
 /*
- * NotyPad Service Worker (v8)
+ * NotyPad Service Worker (v10)
  * Scope-safe cache management for GitHub Pages PWA.
  */
 const CACHE_PREFIX = "notypad-personal-encrypted-vault-";
-const CACHE_NAME = `${CACHE_PREFIX}v9`;
+const CACHE_NAME = `${CACHE_PREFIX}v10`;
 const LEGACY_NOTYPAD_CACHE_NAMES = new Set(["notypad-pwa-cache-v5"]);
 const NAVIGATION_TIMEOUT_MS = 4000;
 const TIMED_OUT = Symbol("timed-out");
@@ -47,9 +47,9 @@ function isCacheableResponse(response) {
     (response.type === "basic" || response.type === "cors");
 }
 
-async function safeCachePut(cache, request, response) {
+async function safeCachePut(cache, key, response) {
   try {
-    await cache.put(request, response);
+    await cache.put(key, response);
   } catch (_) {}
 }
 
@@ -77,20 +77,22 @@ self.addEventListener("install", (event) => {
     const cache = await caches.open(CACHE_NAME);
     const scopeUrl = self.registration.scope;
     const failed = [];
-    for (const asset of APP_SHELL_ASSETS) {
+
+    await Promise.all(APP_SHELL_ASSETS.map(async (asset) => {
       const url = new URL(asset, scopeUrl);
       try {
         const request = new Request(url.href, { cache: "reload" });
         const response = await fetch(request);
         if (isCacheableResponse(response)) {
-          await cache.put(request, response.clone());
+          await safeCachePut(cache, url.href, response.clone());
         } else {
           failed.push(`${asset} (HTTP ${response.status})`);
         }
       } catch (_) {
         failed.push(`${asset} (network error)`);
       }
-    }
+    }));
+
     if (failed.length > 0) {
       console.warn("[NotyPad SW] These app-shell files could not be cached. Check that they exist in the repo root: " + failed.join(", "));
     }
@@ -131,7 +133,7 @@ async function handleCrossOriginStatic(event, request) {
 }
 
 // App page ("./" and "./index.html"): network first, but fall back to the cached copy
-// when the network is offline OR too slow (so a weak connection never hangs the app).
+// when the network is offline, too slow, OR returns a server/captive-portal error (404/500/503).
 async function handleAppShell(event, request, scopeUrl) {
   const cache = await caches.open(CACHE_NAME);
   const indexUrl = new URL("index.html", scopeUrl).href;
@@ -142,8 +144,13 @@ async function handleAppShell(event, request, scopeUrl) {
   const first = await Promise.race([networkResult, timeout]);
 
   if (first && first !== TIMED_OUT) {
-    event.waitUntil(storeAppShell(cache, indexUrl, rootUrl, first));
-    return first;
+    if (isCacheableResponse(first)) {
+      event.waitUntil(storeAppShell(cache, indexUrl, rootUrl, first));
+      return first;
+    }
+    // Non-200 response (e.g., 404/500/502/503): prefer working cached shell if available.
+    const cachedOnError = await matchAppShell(cache, indexUrl, rootUrl);
+    return cachedOnError || first;
   }
 
   const cachedShell = await matchAppShell(cache, indexUrl, rootUrl);
